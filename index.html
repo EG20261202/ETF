@@ -29,7 +29,7 @@
 <body>
 <div class="wrap">
   <h2>跨境 ETF 申购资金计算器</h2>
-  <div class="sub">数据更新时间：2026-12-02 14:29:56（勾选下方基金即可实时汇总；可申购篮子 = 申购限额 ÷ 篮子份额）</div>
+  <div class="sub">数据更新时间：2026-12-02 14:35:01（篮子数 = 当天累计可赎回上限 ÷ 当天净申购上限）</div>
 
   <div class="bar">
     <label>可用资金(万元)：<input id="cash" type="number" step="1" placeholder="如 500" oninput="calc()"></label>
@@ -48,8 +48,7 @@
         <tr>
           <th>选</th><th>代码</th><th>标的名称</th><th>申购状态</th><th>净值日期</th>
           <th>最新净值</th><th>篮子份额(份)</th>
-          <th>当日申购上限</th><th>当日篮子</th>
-          <th>单账户上限</th><th>单账户篮子</th>
+          <th>累计可赎回上限</th><th>净申购上限</th><th>可申购篮子</th>
           <th>理论资金(元)</th><th>预估冻结(元)</th>
         </tr>
       </thead>
@@ -59,21 +58,19 @@
 </div>
 
 <script>
-const funds = [{"code": "159612", "name": "标普500ETF国泰", "sub_status": "禁止", "nav_date": "2026-11-30", "nav": 1.8272, "unit": 1000000, "day_limit": "UNLIMITED", "day_baskets": "不限", "acct_limit": 1000000, "acct_baskets": 1}, {"code": "159655", "name": "标普500ETF华夏", "sub_status": "允许", "nav_date": "2026-11-30", "nav": 1.7798, "unit": 1000000, "day_limit": 1000000, "day_baskets": 1, "acct_limit": 1000000, "acct_baskets": 1}, {"code": "513500", "name": "标普500ETF博时", "sub_status": "已披露", "nav_date": "2026-11-30", "nav": 2.3295, "unit": 1000000, "day_limit": null, "day_baskets": null, "acct_limit": null, "acct_baskets": null}, {"code": "513650", "name": "标普500ETF南方", "sub_status": "开放申购", "nav_date": "2026-11-30", "nav": 1.7751, "unit": 100, "day_limit": null, "day_baskets": 10, "acct_limit": null, "acct_baskets": 10}, {"code": "513400", "name": "道琼斯ETF鹏华", "sub_status": "已披露", "nav_date": "2026-11-30", "nav": 1.2412, "unit": 1000000, "day_limit": null, "day_baskets": null, "acct_limit": null, "acct_baskets": null}, {"code": "513850", "name": "美国50ETF易方达", "sub_status": "已披露", "nav_date": "2026-11-30", "nav": 1.6321, "unit": 1000000, "day_limit": null, "day_baskets": null, "acct_limit": null, "acct_baskets": null}, {"code": "159577", "name": "美国50ETF汇添富", "sub_status": "允许", "nav_date": "2026-11-30", "nav": 1.4642, "unit": 1000000, "day_limit": 500000, "day_baskets": 0, "acct_limit": "UNLIMITED", "acct_baskets": "不限"}, {"code": "159501", "name": "纳指ETF嘉实", "sub_status": "允许", "nav_date": "2026-11-30", "nav": 1.6984, "unit": 1000000, "day_limit": 10000000, "day_baskets": 15, "acct_limit": 1000000, "acct_baskets": 15}, {"code": "159513", "name": "纳指100ETF大成", "sub_status": "允许", "nav_date": "2026-11-30", "nav": 1.5041, "unit": 1000000, "day_limit": "UNLIMITED", "day_baskets": 15, "acct_limit": "UNLIMITED", "acct_baskets": 15}, {"code": "159632", "name": "纳指ETF华安", "sub_status": "允许", "nav_date": "2026-11-30", "nav": 2.0537, "unit": 1000000, "day_limit": "UNLIMITED", "day_baskets": "不限", "acct_limit": "UNLIMITED", "acct_baskets": "不限"}, {"code": "159659", "name": "纳指100ETF招商", "sub_status": "允许", "nav_date": "2026-11-30", "nav": 1.9551, "unit": 1000000, "day_limit": "UNLIMITED", "day_baskets": "不限", "acct_limit": "UNLIMITED", "acct_baskets": "不限"}, {"code": "159660", "name": "纳指ETF汇添富", "sub_status": "允许", "nav_date": "2026-11-30", "nav": 1.9755, "unit": 1000000, "day_limit": 500000, "day_baskets": 0, "acct_limit": "UNLIMITED", "acct_baskets": "不限"}, {"code": "159696", "name": "纳指ETF易方达", "sub_status": "允许", "nav_date": "2026-11-30", "nav": 1.684, "unit": 1000000, "day_limit": 1000000, "day_baskets": 1, "acct_limit": 1000000, "acct_baskets": 1}, {"code": "159941", "name": "纳指ETF广发", "sub_status": "允许", "nav_date": "2026-11-30", "nav": 1.3507, "unit": 1300000, "day_limit": 1300000, "day_baskets": 1, "acct_limit": "UNLIMITED", "acct_baskets": "不限"}, {"code": "513100", "name": "纳指ETF国泰", "sub_status": "已披露", "nav_date": "2026-11-30", "nav": 1.8078, "unit": 500000, "day_limit": null, "day_baskets": null, "acct_limit": null, "acct_baskets": null}, {"code": "513110", "name": "纳指ETF华泰柏瑞", "sub_status": "已披露", "nav_date": "2026-11-30", "nav": 2.0762, "unit": 1000000, "day_limit": null, "day_baskets": null, "acct_limit": null, "acct_baskets": null}, {"code": "513300", "name": "纳指ETF华夏", "sub_status": "已披露", "nav_date": "2026-11-30", "nav": 2.2396, "unit": 750000, "day_limit": null, "day_baskets": null, "acct_limit": null, "acct_baskets": null}, {"code": "513390", "name": "纳指100ETF博时", "sub_status": "已披露", "nav_date": "2026-11-30", "nav": 2.0292, "unit": 1000000, "day_limit": null, "day_baskets": null, "acct_limit": null, "acct_baskets": null}, {"code": "513870", "name": "纳指ETF富国", "sub_status": "已披露", "nav_date": "2026-11-30", "nav": 1.722, "unit": 1000000, "day_limit": null, "day_baskets": null, "acct_limit": null, "acct_baskets": null}, {"code": "159509", "name": "纳指科技ETF景顺", "sub_status": "禁止", "nav_date": "2026-11-30", "nav": 1.9867, "unit": 1000000, "day_limit": 8000000, "day_baskets": 8, "acct_limit": 1000000, "acct_baskets": 1}];
+const funds = [{"code": "159612", "name": "标普500ETF国泰", "sub_status": "禁止", "nav_date": "2026-11-30", "nav": 1.8272, "unit": 1000000, "cum_redeem": 10000000, "net_sub": "UNLIMITED", "baskets": null}, {"code": "159655", "name": "标普500ETF华夏", "sub_status": "允许", "nav_date": "2026-11-30", "nav": 1.7798, "unit": 1000000, "cum_redeem": "UNLIMITED", "net_sub": 1000000, "baskets": null}, {"code": "513500", "name": "标普500ETF博时", "sub_status": "开放申购", "nav_date": "2026-11-30", "nav": 2.3295, "unit": 1000000, "cum_redeem": null, "net_sub": null, "baskets": null}, {"code": "513650", "name": "标普500ETF南方", "sub_status": "开放申购", "nav_date": "2026-11-30", "nav": 1.7751, "unit": 100, "cum_redeem": null, "net_sub": null, "baskets": 10}, {"code": "513400", "name": "道琼斯ETF鹏华", "sub_status": "开放申购", "nav_date": "2026-11-30", "nav": 1.2412, "unit": 1000000, "cum_redeem": null, "net_sub": null, "baskets": null}, {"code": "513850", "name": "美国50ETF易方达", "sub_status": "开放申购", "nav_date": "2026-11-30", "nav": 1.6321, "unit": 1000000, "cum_redeem": null, "net_sub": null, "baskets": null}, {"code": "159577", "name": "美国50ETF汇添富", "sub_status": "允许", "nav_date": "2026-11-30", "nav": 1.4642, "unit": 1000000, "cum_redeem": 150000000, "net_sub": 500000, "baskets": 300}, {"code": "159501", "name": "纳指ETF嘉实", "sub_status": "允许", "nav_date": "2026-11-30", "nav": 1.6984, "unit": 1000000, "cum_redeem": 150000000, "net_sub": 10000000, "baskets": 15}, {"code": "159513", "name": "纳指100ETF大成", "sub_status": "允许", "nav_date": "2026-11-30", "nav": 1.5041, "unit": 1000000, "cum_redeem": 70000000, "net_sub": "UNLIMITED", "baskets": 15}, {"code": "159632", "name": "纳指ETF华安", "sub_status": "允许", "nav_date": "2026-11-30", "nav": 2.0537, "unit": 1000000, "cum_redeem": 500000000, "net_sub": "UNLIMITED", "baskets": null}, {"code": "159659", "name": "纳指100ETF招商", "sub_status": "允许", "nav_date": "2026-11-30", "nav": 1.9551, "unit": 1000000, "cum_redeem": 300000000, "net_sub": "UNLIMITED", "baskets": null}, {"code": "159660", "name": "纳指ETF汇添富", "sub_status": "允许", "nav_date": "2026-11-30", "nav": 1.9755, "unit": 1000000, "cum_redeem": 300000000, "net_sub": 500000, "baskets": 600}, {"code": "159696", "name": "纳指ETF易方达", "sub_status": "允许", "nav_date": "2026-11-30", "nav": 1.684, "unit": 1000000, "cum_redeem": "UNLIMITED", "net_sub": 1000000, "baskets": null}, {"code": "159941", "name": "纳指ETF广发", "sub_status": "允许", "nav_date": "2026-11-30", "nav": 1.3507, "unit": 1300000, "cum_redeem": "UNLIMITED", "net_sub": 1300000, "baskets": null}, {"code": "513100", "name": "纳指ETF国泰", "sub_status": "开放申购", "nav_date": "2026-11-30", "nav": 1.8078, "unit": 500000, "cum_redeem": null, "net_sub": null, "baskets": null}, {"code": "513110", "name": "纳指ETF华泰柏瑞", "sub_status": "开放申购", "nav_date": "2026-11-30", "nav": 2.0762, "unit": 1000000, "cum_redeem": null, "net_sub": null, "baskets": null}, {"code": "513300", "name": "纳指ETF华夏", "sub_status": "开放申购", "nav_date": "2026-11-30", "nav": 2.2396, "unit": 750000, "cum_redeem": null, "net_sub": null, "baskets": null}, {"code": "513390", "name": "纳指100ETF博时", "sub_status": "开放申购", "nav_date": "2026-11-30", "nav": 2.0292, "unit": 1000000, "cum_redeem": null, "net_sub": null, "baskets": null}, {"code": "513870", "name": "纳指ETF富国", "sub_status": "开放申购", "nav_date": "2026-11-30", "nav": 1.722, "unit": 1000000, "cum_redeem": null, "net_sub": null, "baskets": null}, {"code": "159509", "name": "纳指科技ETF景顺", "sub_status": "禁止", "nav_date": "2026-11-30", "nav": 1.9867, "unit": 1000000, "cum_redeem": "UNLIMITED", "net_sub": 8000000, "baskets": null}];
 const tbody = document.getElementById('tbody');
 
-function calcBasketsText(limitVal, unit, presetBaskets) {
-  if (presetBaskets === '不限' || limitVal === 'UNLIMITED') return '不限';
-  if (typeof presetBaskets === 'number') return presetBaskets + ' 个';
-  if (typeof limitVal === 'number' && unit > 0) return Math.floor(limitVal / unit) + ' 个';
-  return '常规';
+function fmtNum(val) {
+  if (val === 'UNLIMITED') return '不设上限';
+  if (typeof val === 'number') return val.toLocaleString('zh-CN');
+  return '待核对';
 }
 
-function formatLimitText(limitVal, presetBaskets) {
-  if (limitVal === 'UNLIMITED' || presetBaskets === '不限') return '不限';
-  if (typeof limitVal === 'number') return limitVal.toLocaleString('zh-CN');
-  if (typeof presetBaskets === 'number') return '按篮子计';
-  return '常规';
+function fmtBaskets(b) {
+  if (typeof b === 'number') return b + ' 个';
+  if (b && b !== '-') return b;
+  return '待核对';
 }
 
 funds.forEach((f, i) => {
@@ -87,10 +84,9 @@ funds.forEach((f, i) => {
     <td style="white-space:nowrap;">${f.nav_date || '-'}</td>
     <td class="num">${f.nav !== null ? f.nav.toFixed(4) : '-'}</td>
     <td><input class="unit-input" id="unit_${i}" type="number" value="${f.unit || ''}" placeholder="手填" oninput="calc()"></td>
-    <td class="num">${formatLimitText(f.day_limit, f.day_baskets)}</td>
-    <td class="num" style="font-weight:bold;color:#1B7A3E;" id="dbask_${i}">${calcBasketsText(f.day_limit, f.unit, f.day_baskets)}</td>
-    <td class="num">${formatLimitText(f.acct_limit, f.acct_baskets)}</td>
-    <td class="num" style="font-weight:bold;color:#2F5597;" id="abask_${i}">${calcBasketsText(f.acct_limit, f.unit, f.acct_baskets)}</td>
+    <td class="num">${fmtNum(f.cum_redeem)}</td>
+    <td class="num">${fmtNum(f.net_sub)}</td>
+    <td class="num" style="font-weight:bold;color:#1B7A3E;">${fmtBaskets(f.baskets)}</td>
     <td class="num" id="th_${i}">-</td>
     <td class="num" style="font-weight:bold;color:#1F4E78;" id="fr_${i}">-</td>
   `;
@@ -116,10 +112,6 @@ function calc() {
     const unit = parseFloat(document.getElementById('unit_' + i).value);
     const thCell = document.getElementById('th_' + i);
     const frCell = document.getElementById('fr_' + i);
-    const dbaskCell = document.getElementById('dbask_' + i);
-    const abaskCell = document.getElementById('abask_' + i);
-    dbaskCell.textContent = calcBasketsText(f.day_limit, unit, f.day_baskets);
-    abaskCell.textContent = calcBasketsText(f.acct_limit, unit, f.acct_baskets);
 
     if (f.nav !== null && unit > 0) {
       const th = f.nav * unit;
@@ -128,8 +120,8 @@ function calc() {
       frCell.textContent = fmt(fr);
       if (chk) {
         count++; sumTh += th; sumFr += fr;
-        const bInfo = `当日 <b>${dbaskCell.textContent}</b> / 单账户 <b>${abaskCell.textContent}</b>`;
-        details.push(`• <b>${f.code} ${f.name}</b>（${bInfo}）：理论 ${fmt(th)} 元 ｜ 预估冻结 <b>${fmt(fr)} 元 (${(fr/10000).toFixed(2)}万)</b>`);
+        const bText = fmtBaskets(f.baskets);
+        details.push(`• <b>${f.code} ${f.name}</b>（可申购 <b>${bText}</b>）：理论 ${fmt(th)} 元 ｜ 预估冻结 <b>${fmt(fr)} 元 (${(fr/10000).toFixed(2)}万)</b>`);
       }
     } else {
       thCell.textContent = '-'; frCell.textContent = '-';
