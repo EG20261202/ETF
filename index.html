@@ -9,9 +9,11 @@
   .wrap { max-width: 980px; margin: 0 auto; background: #fff; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); padding: 14px; }
   h2 { margin: 0 0 6px; color: #1F4E78; font-size: 18px; }
   .sub { color: #666; font-size: 12px; margin-bottom: 10px; }
-  .ex-links { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  .ex-links { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
   .ex-btn { display: inline-block; padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: bold; text-decoration: none; border: 1.5px solid #2F5597; background: #eef4ff; color: #1F4E78; }
   .ex-btn:hover { background: #2F5597; color: #fff; }
+  .notice-old { background: #fff8e6; color: #9a5b00; border: 1px solid #f0c36d; border-left: 4px solid #d97706; border-radius: 6px; padding: 8px 12px; font-size: 13px; font-weight: bold; margin-bottom: 12px; }
+  .notice-fresh { background: #ecfdf3; color: #137333; border: 1px solid #a7f3d0; border-left: 4px solid #16a34a; border-radius: 6px; padding: 8px 12px; font-size: 13px; font-weight: bold; margin-bottom: 12px; }
   .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #eef3f9; padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; font-size: 14px; }
   .bar input { width: 80px; padding: 5px 8px; border: 1px solid #bbb; border-radius: 5px; font-size: 14px; }
   .bar button { padding: 6px 12px; border: none; border-radius: 5px; background: #2F5597; color: #fff; cursor: pointer; font-size: 13px; }
@@ -40,11 +42,12 @@
 <body>
 <div class="wrap">
   <h2>跨境 ETF 申购资金计算器 &amp; 当日篮子数</h2>
-  <div class="sub">数据更新时间：2026-12-03 07:00:13</div>
+  <div class="sub">数据更新时间：2026-12-03 07:52:52</div>
   <div class="ex-links">
     <a class="ex-btn" href="https://www.sse.com.cn/disclosure/fund/etflist/" target="_blank">🔗 上交所 ETF 清单（5开头）</a>
     <a class="ex-btn" href="https://www.szse.cn/disclosure/fund/currency/index.html" target="_blank">🔗 深交所 ETF 清单（159开头）</a>
   </div>
+  <div class="notice-old">⚠️ 提示：当前时间早于 08:12，下方申购状态与篮子数为前一个工作日（2026-12-02）的旧数据，仅供参考；今日最新篮子将于 08:12 / 08:15 更新推送。</div>
 
   <div class="bar">
     <label>可用资金(万元)：<input id="cash" type="number" step="1" placeholder="如 500" oninput="calc()"></label>
