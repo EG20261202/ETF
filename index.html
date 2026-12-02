@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>跨境 ETF 申购资金计算器</title>
+<style>
+  body { font-family: -apple-system, "Microsoft YaHei", sans-serif; background: #f4f6f9; color: #222; margin: 0; padding: 12px; }
+  .wrap { max-width: 960px; margin: 0 auto; background: #fff; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); padding: 14px; }
+  h2 { margin: 0 0 6px; color: #1F4E78; font-size: 18px; }
+  .sub { color: #666; font-size: 12px; margin-bottom: 12px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #eef3f9; padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; font-size: 14px; }
+  .bar input { width: 80px; padding: 5px 8px; border: 1px solid #bbb; border-radius: 5px; font-size: 14px; }
+  .bar button { padding: 6px 12px; border: none; border-radius: 5px; background: #2F5597; color: #fff; cursor: pointer; font-size: 13px; }
+  .summary { position: sticky; top: 0; z-index: 10; background: #fff; border: 2px solid #2F5597; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+  .summary-title { font-weight: bold; font-size: 14px; color: #1F4E78; line-height: 1.5; }
+  .ok { color: #1B7A3E; } .bad { color: #C00000; }
+  .detail-list { font-size: 13px; line-height: 1.7; color: #333; margin-top: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: #2F5597; color: #fff; padding: 8px 4px; text-align: center; white-space: nowrap; }
+  td { border-bottom: 1px solid #e5e7eb; padding: 7px 4px; text-align: center; }
+  tr:hover { background: #f8fafc; }
+  tr.checked { background: #e8f0fe; }
+  .num { text-align: right; font-family: Consolas, monospace; white-space: nowrap; }
+  .unit-input { width: 82px; text-align: right; padding: 3px 4px; border: 1px solid #ccc; border-radius: 4px; font-family: Consolas, monospace; }
+  input[type="checkbox"] { width: 20px; height: 20px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h2>跨境 ETF 申购资金计算器</h2>
+  <div class="sub">数据更新时间：2026-12-02 13:39:57（勾选下方基金即可实时汇总）</div>
+
+  <div class="bar">
+    <label>可用资金(万元)：<input id="cash" type="number" step="1" placeholder="如 500" oninput="calc()"></label>
+    <label>溢价(%)：<input id="prem" type="number" step="1" value="10" oninput="calc()"></label>
+    <button onclick="clearAll()">清空勾选</button>
+  </div>
+
+  <div class="summary">
+    <div id="totalLine" class="summary-title">请勾选您想申购的基金，这里会自动算出各自所需资金与总计。</div>
+    <div id="detailList" class="detail-list"></div>
+  </div>
+
+  <div style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>选</th><th>代码</th><th>标的名称</th><th>净值日期</th>
+          <th>最新净值</th><th>最小申购单位</th><th>理论资金(元)</th><th>预估冻结(元)</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const funds = [{"code": "159612", "name": "标普500ETF国泰", "nav_date": "2026-11-30", "nav": 1.8272, "unit": 1000000}, {"code": "159655", "name": "标普500ETF华夏", "nav_date": "2026-11-30", "nav": 1.7798, "unit": 1000000}, {"code": "513500", "name": "标普500ETF博时", "nav_date": "2026-11-30", "nav": 2.3295, "unit": 1000000}, {"code": "513650", "name": "标普500ETF南方", "nav_date": "2026-11-30", "nav": 1.7751, "unit": 1000000}, {"code": "513400", "name": "道琼斯ETF鹏华", "nav_date": "2026-11-30", "nav": 1.2412, "unit": 1000000}, {"code": "513850", "name": "美国50ETF易方达", "nav_date": "2026-11-30", "nav": 1.6321, "unit": 1000000}, {"code": "159577", "name": "美国50ETF汇添富", "nav_date": "2026-11-30", "nav": 1.4642, "unit": 1000000}, {"code": "159501", "name": "纳指ETF嘉实", "nav_date": "2026-11-30", "nav": 1.6984, "unit": 1000000}, {"code": "159513", "name": "纳指100ETF大成", "nav_date": "2026-11-30", "nav": 1.5041, "unit": 1000000}, {"code": "159632", "name": "纳指ETF华安", "nav_date": "2026-11-30", "nav": 2.0537, "unit": 1000000}, {"code": "159659", "name": "纳指100ETF招商", "nav_date": "2026-11-30", "nav": 1.9551, "unit": 1000000}, {"code": "159660", "name": "纳指ETF汇添富", "nav_date": "2026-11-30", "nav": 1.9755, "unit": 1000000}, {"code": "159696", "name": "纳指ETF易方达", "nav_date": "2026-11-30", "nav": 1.684, "unit": 1000000}, {"code": "159941", "name": "纳指ETF广发", "nav_date": "2026-11-30", "nav": 1.3507, "unit": 1300000}, {"code": "513100", "name": "纳指ETF国泰", "nav_date": "2026-11-30", "nav": 1.8078, "unit": 500000}, {"code": "513110", "name": "纳指ETF华泰柏瑞", "nav_date": "2026-11-30", "nav": 2.0762, "unit": 1000000}, {"code": "513300", "name": "纳指ETF华夏", "nav_date": "2026-11-30", "nav": 2.2396, "unit": 750000}, {"code": "513390", "name": "纳指100ETF博时", "nav_date": "2026-11-30", "nav": 2.0292, "unit": 1000000}, {"code": "513870", "name": "纳指ETF富国", "nav_date": "2026-11-30", "nav": 1.722, "unit": 1000000}, {"code": "159509", "name": "纳指科技ETF景顺", "nav_date": "2026-11-30", "nav": 1.9867, "unit": 1000000}];
+const tbody = document.getElementById('tbody');
+
+funds.forEach((f, i) => {
+  const tr = document.createElement('tr');
+  tr.id = 'row_' + i;
+  tr.innerHTML = `
+    <td><input type="checkbox" id="chk_${i}" onchange="calc()"></td>
+    <td>${f.code}</td>
+    <td style="text-align:left;white-space:nowrap;">${f.name}</td>
+    <td style="white-space:nowrap;">${f.nav_date || '-'}</td>
+    <td class="num">${f.nav !== null ? f.nav.toFixed(4) : '-'}</td>
+    <td><input class="unit-input" id="unit_${i}" type="number" value="${f.unit || ''}" placeholder="手填" oninput="calc()"></td>
+    <td class="num" id="th_${i}">-</td>
+    <td class="num" style="font-weight:bold;color:#1F4E78;" id="fr_${i}">-</td>
+  `;
+  tbody.appendChild(tr);
+});
+
+function fmt(n) { return Math.round(n).toLocaleString('zh-CN'); }
+
+function clearAll() {
+  funds.forEach((_, i) => document.getElementById('chk_' + i).checked = false);
+  calc();
+}
+
+function calc() {
+  const prem = (parseFloat(document.getElementById('prem').value) || 0) / 100;
+  const cashWan = parseFloat(document.getElementById('cash').value);
+  let sumTh = 0, sumFr = 0, count = 0;
+  const details = [];
+
+  funds.forEach((f, i) => {
+    const chk = document.getElementById('chk_' + i).checked;
+    document.getElementById('row_' + i).className = chk ? 'checked' : '';
+    const unit = parseFloat(document.getElementById('unit_' + i).value);
+    const thCell = document.getElementById('th_' + i);
+    const frCell = document.getElementById('fr_' + i);
+
+    if (f.nav !== null && unit > 0) {
+      const th = f.nav * unit;
+      const fr = th * (1 + prem);
+      thCell.textContent = fmt(th);
+      frCell.textContent = fmt(fr);
+      if (chk) {
+        count++; sumTh += th; sumFr += fr;
+        details.push(`• <b>${f.code} ${f.name}</b>：理论 ${fmt(th)} 元 ｜ 预估冻结 <b>${fmt(fr)} 元 (${(fr/10000).toFixed(2)}万)</b>`);
+      }
+    } else {
+      thCell.textContent = '-'; frCell.textContent = '-';
+      if (chk) {
+        count++;
+        details.push(`• <b>${f.code} ${f.name}</b>：请先在该行填入最小申购单位`);
+      }
+    }
+  });
+
+  let totalHtml = `已选 ${count} 只 ｜ 理论：${fmt(sumTh)} 元 (${(sumTh/10000).toFixed(2)}万) ｜ 预估冻结：${fmt(sumFr)} 元 (${(sumFr/10000).toFixed(2)}万)`;
+  if (!isNaN(cashWan) && count > 0) {
+    const diff = cashWan * 10000 - sumFr;
+    totalHtml += diff >= 0
+      ? `<br><span class="ok">✅ 资金充足，结余 ${(diff/10000).toFixed(2)} 万</span>`
+      : `<br><span class="bad">❌ 资金不足，还差 ${(-diff/10000).toFixed(2)} 万</span>`;
+  }
+  document.getElementById('totalLine').innerHTML = totalHtml;
+  document.getElementById('detailList').innerHTML = details.join('<br>');
+}
+calc();
+</script>
+</body>
+</html>
