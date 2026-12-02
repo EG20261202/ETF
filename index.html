@@ -29,7 +29,7 @@
 <body>
 <div class="wrap">
   <h2>跨境 ETF 申购资金计算器</h2>
-  <div class="sub">数据更新时间：2026-12-02 14:09:47（勾选下方基金即可实时汇总）</div>
+  <div class="sub">数据更新时间：2026-12-02 14:17:41（勾选下方基金即可实时汇总；可申购篮子 = 申购限额 ÷ 篮子份额）</div>
 
   <div class="bar">
     <label>可用资金(万元)：<input id="cash" type="number" step="1" placeholder="如 500" oninput="calc()"></label>
@@ -47,7 +47,7 @@
       <thead>
         <tr>
           <th>选</th><th>代码</th><th>标的名称</th><th>申购状态</th><th>净值日期</th>
-          <th>最新净值</th><th>最小申购单位</th>
+          <th>最新净值</th><th>篮子份额(份)</th>
           <th>当日申购上限</th><th>当日篮子</th>
           <th>单账户上限</th><th>单账户篮子</th>
           <th>理论资金(元)</th><th>预估冻结(元)</th>
@@ -133,7 +133,7 @@ function calc() {
       thCell.textContent = '-'; frCell.textContent = '-';
       if (chk) {
         count++;
-        details.push(`• <b>${f.code} ${f.name}</b>：请先在该行填入最小申购单位`);
+        details.push(`• <b>${f.code} ${f.name}</b>：请先在该行填入篮子份额`);
       }
     }
   });
