@@ -23,8 +23,9 @@
   .ok { color: #1B7A3E; } .bad { color: #C00000; }
   .detail-list { font-size: 13px; line-height: 1.7; color: #333; margin-top: 6px; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th { background: #2F5597; color: #fff; padding: 8px 6px; text-align: center; white-space: nowrap; }
-  td { border-bottom: 1px solid #e5e7eb; padding: 7px 6px; text-align: center; }
+  th { background: #2F5597; color: #fff; padding: 8px 5px; text-align: center; white-space: nowrap; }
+  td { border-bottom: 1px solid #e5e7eb; padding: 7px 5px; text-align: center; }
+  .col-name { text-align: left; max-width: 118px; white-space: normal; line-height: 1.3; word-break: break-word; }
   tr:hover { background: #f8fafc; }
   tr.checked { background: #e8f0fe; }
   tr.paused { background: #fafafa; color: #888; }
@@ -43,12 +44,12 @@
 <body>
 <div class="wrap">
   <h2>跨境 ETF 申购资金计算器</h2>
-  <div class="sub">数据更新时间：2026-12-03 08:45:44（⚠️ 标示为非 100 万份标的，下单时请特别留意申购份额）</div>
+  <div class="sub">数据更新时间：2026-12-03 08:57:27（⚠️ 标示为非 100 万份标的，下单时请特别留意申购份额）</div>
   <div class="ex-links">
     <a class="ex-btn" href="https://www.sse.com.cn/disclosure/fund/etflist/" target="_blank">🔗 上交所 ETF 清单（5开头）</a>
     <a class="ex-btn" href="https://www.szse.cn/disclosure/fund/currency/index.html" target="_blank">🔗 深交所 ETF 清单（159开头）</a>
   </div>
-  <div class="notice-fresh">✅ 全部 24 只基金均已更新为今日（2026-12-03）交易所最新申购状态与篮子数。</div>
+  <div class="notice-fresh">✅ 全部 24 只基金净值均已更新至 2026-12-01，预估冻结金额按最新净值 × 申购份额 × (1+溢价%) 计算。</div>
 
   <div class="bar">
     <label>可用资金(万元)：<input id="cash" type="number" step="1" placeholder="如 500" oninput="calc()"></label>
@@ -66,7 +67,7 @@
     <table>
       <thead>
         <tr>
-          <th>选</th><th>代码</th><th>标的名称</th><th>申购份额</th><th>申购状态</th><th>当日篮子数</th>
+          <th>选</th><th>代码</th><th style="text-align:left;">标的名称</th><th>申购份额</th><th>申购状态</th><th>当日篮子数</th>
           <th class="detail-col">清单日期</th><th class="detail-col">净值日期</th>
           <th class="detail-col">最新净值</th><th class="detail-col">修改份额(份)</th>
           <th class="detail-col">理论资金(元)</th><th>预估冻结(元)</th>
@@ -113,7 +114,7 @@ funds.forEach((f, i) => {
   tr.innerHTML = `
     <td><input type="checkbox" id="chk_${i}" onchange="calc()"></td>
     <td>${f.code}</td>
-    <td style="text-align:left;white-space:nowrap;">${f.name}</td>
+    <td class="col-name">${f.name}</td>
     <td style="white-space:nowrap;" id="sh_${i}">${shareBadgeHtml(f.unit)}</td>
     <td>${statusBadge(f)}</td>
     <td style="white-space:nowrap;">${basketBadge(f)}</td>
