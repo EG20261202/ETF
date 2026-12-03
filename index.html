@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>跨境 ETF 申购资金计算器 & 当日篮子</title>
+<title>跨境 ETF 申购资金计算器</title>
 <style>
   body { font-family: -apple-system, "Microsoft YaHei", sans-serif; background: #f4f6f9; color: #222; margin: 0; padding: 12px; }
   .wrap { max-width: 980px; margin: 0 auto; background: #fff; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); padding: 14px; }
@@ -34,6 +34,7 @@
   .badge { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: 12px; font-weight: bold; white-space: nowrap; }
   .b-ok { background: #e6f4ea; color: #137333; }
   .b-no { background: #fce8e6; color: #c5221f; }
+  .b-warn { background: #fff3cd; color: #b45309; border: 1px solid #f59e0b; }
   .b-unk { background: #f1f5f9; color: #475569; }
   .detail-col { display: none; }
   body.show-details .detail-col { display: table-cell; }
@@ -41,19 +42,19 @@
 </head>
 <body>
 <div class="wrap">
-  <h2>跨境 ETF 申购资金计算器 &amp; 当日篮子数</h2>
-  <div class="sub">数据更新时间：2026-12-03 08:23:24</div>
+  <h2>跨境 ETF 申购资金计算器</h2>
+  <div class="sub">数据更新时间：2026-12-03 08:41:03（⚠️ 标示为非 100 万份标的，下单时请特别留意申购份额）</div>
   <div class="ex-links">
     <a class="ex-btn" href="https://www.sse.com.cn/disclosure/fund/etflist/" target="_blank">🔗 上交所 ETF 清单（5开头）</a>
     <a class="ex-btn" href="https://www.szse.cn/disclosure/fund/currency/index.html" target="_blank">🔗 深交所 ETF 清单（159开头）</a>
   </div>
-  <div class="notice-fresh">✅ 全部 20 只基金均已更新为今日（2026-12-03）交易所最新申购状态与篮子数。</div>
+  <div class="notice-fresh">✅ 全部 24 只基金均已更新为今日（2026-12-03）交易所最新申购状态与篮子数。</div>
 
   <div class="bar">
     <label>可用资金(万元)：<input id="cash" type="number" step="1" placeholder="如 500" oninput="calc()"></label>
     <label>溢价(%)：<input id="prem" type="number" step="1" value="10" oninput="calc()"></label>
     <button onclick="clearAll()">清空勾选</button>
-    <button id="toggleBtn" class="secondary" onclick="toggleDetails()">▶ 展开净值与单位详情</button>
+    <button id="toggleBtn" class="secondary" onclick="toggleDetails()">▶ 展开净值与改份额详情</button>
   </div>
 
   <div class="summary">
@@ -65,9 +66,9 @@
     <table>
       <thead>
         <tr>
-          <th>选</th><th>代码</th><th>标的名称</th><th>申购状态</th><th>当日篮子数</th>
+          <th>选</th><th>代码</th><th>标的名称</th><th>申购状态</th><th>申购份额</th>
           <th class="detail-col">清单日期</th><th class="detail-col">净值日期</th>
-          <th class="detail-col">最新净值</th><th class="detail-col">最小申购单位</th>
+          <th class="detail-col">最新净值</th><th class="detail-col">修改份额(份)</th>
           <th class="detail-col">理论资金(元)</th><th>预估冻结(元)</th>
         </tr>
       </thead>
@@ -77,7 +78,7 @@
 </div>
 
 <script>
-const funds = [{"code": "159612", "name": "标普500ETF国泰", "nav_date": "2026-12-01", "nav": 1.842, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "禁止", "can_create": false, "total_baskets_str": "0 篮"}, {"code": "159655", "name": "标普500ETF华夏", "nav_date": "2026-12-01", "nav": 1.7945, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "1 篮"}, {"code": "513500", "name": "标普500ETF博时", "nav_date": "2026-12-01", "nav": 2.3483, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets_str": "0 篮"}, {"code": "513650", "name": "标普500ETF南方", "nav_date": "2026-12-01", "nav": 1.7894, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets_str": "10 篮"}, {"code": "513400", "name": "道琼斯ETF鹏华", "nav_date": "2026-12-01", "nav": 1.244, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets_str": "1 篮"}, {"code": "513850", "name": "美国50ETF易方达", "nav_date": "2026-12-01", "nav": 1.6461, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets_str": "1 篮"}, {"code": "159577", "name": "美国50ETF汇添富", "nav_date": "2026-12-01", "nav": 1.477, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "0.5 篮"}, {"code": "159501", "name": "纳指ETF嘉实", "nav_date": "2026-12-01", "nav": 1.7269, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "10 篮"}, {"code": "159513", "name": "纳指100ETF大成", "nav_date": "2026-12-01", "nav": 1.5293, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "15 篮"}, {"code": "159632", "name": "纳指ETF华安", "nav_date": "2026-12-01", "nav": 2.0882, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "1 篮"}, {"code": "159659", "name": "纳指100ETF招商", "nav_date": "2026-12-01", "nav": 1.9877, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "1 篮"}, {"code": "159660", "name": "纳指ETF汇添富", "nav_date": "2026-12-01", "nav": 2.0086, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "0.5 篮"}, {"code": "159696", "name": "纳指ETF易方达", "nav_date": "2026-12-01", "nav": 1.7122, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "1 篮"}, {"code": "159941", "name": "纳指ETF广发", "nav_date": "2026-12-01", "nav": 1.3734, "unit": 1300000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "1 篮"}, {"code": "513100", "name": "纳指ETF国泰", "nav_date": "2026-12-01", "nav": 1.838, "unit": 500000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets_str": "0 篮"}, {"code": "513110", "name": "纳指ETF华泰柏瑞", "nav_date": "2026-12-01", "nav": 2.1108, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets_str": "2 篮"}, {"code": "513300", "name": "纳指ETF华夏", "nav_date": "2026-12-01", "nav": 2.2775, "unit": 750000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets_str": "1 篮"}, {"code": "513390", "name": "纳指100ETF博时", "nav_date": "2026-12-01", "nav": 2.0631, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets_str": "0 篮"}, {"code": "513870", "name": "纳指ETF富国", "nav_date": "2026-12-01", "nav": 1.7508, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets_str": "0 篮"}, {"code": "159509", "name": "纳指科技ETF景顺", "nav_date": "2026-12-01", "nav": 2.0226, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "禁止", "can_create": false, "total_baskets_str": "0 篮"}];
+const funds = [{"code": "159612", "name": "标普500ETF国泰", "nav_date": "2026-12-01", "nav": 1.842, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "禁止", "can_create": false, "total_baskets_str": "0 篮"}, {"code": "159655", "name": "标普500ETF华夏", "nav_date": "2026-12-01", "nav": 1.7945, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "1 篮"}, {"code": "513500", "name": "标普500ETF博时", "nav_date": "2026-12-01", "nav": 2.3483, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets_str": "0 篮"}, {"code": "513650", "name": "标普500ETF南方", "nav_date": "2026-12-01", "nav": 1.7894, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets_str": "10 篮"}, {"code": "513400", "name": "道琼斯ETF鹏华", "nav_date": "2026-12-01", "nav": 1.244, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets_str": "1 篮"}, {"code": "513850", "name": "美国50ETF易方达", "nav_date": "2026-12-01", "nav": 1.6461, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets_str": "1 篮"}, {"code": "159577", "name": "美国50ETF汇添富", "nav_date": "2026-12-01", "nav": 1.477, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "0.5 篮"}, {"code": "159501", "name": "纳指ETF嘉实", "nav_date": "2026-12-01", "nav": 1.7269, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "10 篮"}, {"code": "159513", "name": "纳指100ETF大成", "nav_date": "2026-12-01", "nav": 1.5293, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "15 篮"}, {"code": "159632", "name": "纳指ETF华安", "nav_date": "2026-12-01", "nav": 2.0882, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "1 篮"}, {"code": "159659", "name": "纳指100ETF招商", "nav_date": "2026-12-01", "nav": 1.9877, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "1 篮"}, {"code": "159660", "name": "纳指ETF汇添富", "nav_date": "2026-12-01", "nav": 2.0086, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "0.5 篮"}, {"code": "159696", "name": "纳指ETF易方达", "nav_date": "2026-12-01", "nav": 1.7122, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "1 篮"}, {"code": "159941", "name": "纳指ETF广发", "nav_date": "2026-12-01", "nav": 1.3734, "unit": 1300000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "1 篮"}, {"code": "513100", "name": "纳指ETF国泰", "nav_date": "2026-12-01", "nav": 1.838, "unit": 500000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets_str": "0 篮"}, {"code": "513110", "name": "纳指ETF华泰柏瑞", "nav_date": "2026-12-01", "nav": 2.1108, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets_str": "2 篮"}, {"code": "513300", "name": "纳指ETF华夏", "nav_date": "2026-12-01", "nav": 2.2775, "unit": 750000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets_str": "1 篮"}, {"code": "513390", "name": "纳指100ETF博时", "nav_date": "2026-12-01", "nav": 2.0631, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets_str": "0 篮"}, {"code": "513870", "name": "纳指ETF富国", "nav_date": "2026-12-01", "nav": 1.7508, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets_str": "0 篮"}, {"code": "159509", "name": "纳指科技ETF景顺", "nav_date": "2026-12-01", "nav": 2.0226, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "禁止", "can_create": false, "total_baskets_str": "0 篮"}, {"code": "513290", "name": "纳指生物科技ETF汇添富", "nav_date": "2026-12-01", "nav": 1.8057, "unit": 500000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets_str": "0 篮"}, {"code": "513350", "name": "标普油气ETF富国", "nav_date": "2026-12-01", "nav": 1.23, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets_str": "0 篮"}, {"code": "159518", "name": "标普油气ETF嘉实", "nav_date": "2026-12-01", "nav": 1.1728, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "1 篮"}, {"code": "159529", "name": "标普消费ETF景顺", "nav_date": "2026-12-01", "nav": 1.3453, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-03", "allow_status_str": "禁止", "can_create": false, "total_baskets_str": "0 篮"}];
 const tbody = document.getElementById('tbody');
 
 function statusBadge(f) {
@@ -86,10 +87,17 @@ function statusBadge(f) {
   return `<span class="badge b-unk">${f.allow_status_str}</span>`;
 }
 
-function basketBadge(f) {
-  if (!f.fetched) return `<span class="badge b-unk">未获取</span>`;
-  if (f.can_create === false) return `<span class="badge b-no">0 篮</span>`;
-  return `<span style="font-weight:bold;color:#1F4E78;">${f.total_baskets_str}</span>`;
+function formatShareText(unit) {
+  if (!unit || unit <= 0) return '待填';
+  if (unit % 10000 === 0) return `${unit / 10000}万份`;
+  return `${Math.round(unit).toLocaleString('zh-CN')}份`;
+}
+
+function shareBadgeHtml(unit) {
+  if (!unit || unit <= 0) return `<span class="badge b-unk">待填</span>`;
+  const txt = formatShareText(unit);
+  if (unit !== 1000000) return `<span class="badge b-warn">⚠️ ${txt}</span>`;
+  return `<span style="font-weight:bold;color:#1F4E78;">${txt}</span>`;
 }
 
 funds.forEach((f, i) => {
@@ -101,7 +109,7 @@ funds.forEach((f, i) => {
     <td>${f.code}</td>
     <td style="text-align:left;white-space:nowrap;">${f.name}</td>
     <td>${statusBadge(f)}</td>
-    <td style="white-space:nowrap;">${basketBadge(f)}</td>
+    <td style="white-space:nowrap;" id="sh_${i}">${shareBadgeHtml(f.unit)}</td>
     <td class="detail-col" style="white-space:nowrap;">${f.pcf_date || '-'}</td>
     <td class="detail-col" style="white-space:nowrap;">${f.nav_date || '-'}</td>
     <td class="detail-col num">${f.nav !== null ? f.nav.toFixed(4) : '-'}</td>
@@ -116,7 +124,7 @@ function fmt(n) { return Math.round(n).toLocaleString('zh-CN'); }
 
 function toggleDetails() {
   const shown = document.body.classList.toggle('show-details');
-  document.getElementById('toggleBtn').textContent = shown ? '▼ 折叠净值与单位详情' : '▶ 展开净值与单位详情';
+  document.getElementById('toggleBtn').textContent = shown ? '▼ 折叠净值与改份额详情' : '▶ 展开净值与改份额详情';
 }
 
 function clearAll() {
@@ -137,6 +145,7 @@ function calc() {
     const unit = parseFloat(document.getElementById('unit_' + i).value);
     const thCell = document.getElementById('th_' + i);
     const frCell = document.getElementById('fr_' + i);
+    document.getElementById('sh_' + i).innerHTML = shareBadgeHtml(unit);
 
     if (f.nav !== null && unit > 0) {
       const th = f.nav * unit;
@@ -145,13 +154,16 @@ function calc() {
       frCell.textContent = fmt(fr);
       if (chk) {
         count++; sumTh += th; sumFr += fr;
-        details.push(`• <b>${f.code} ${f.name}</b>（${f.total_baskets_str}）：理论 ${fmt(th)} 元 ｜ 预估冻结 <b>${fmt(fr)} 元 (${(fr/10000).toFixed(2)}万)</b>`);
+        const shareLabel = unit !== 1000000
+          ? `<span class="badge b-warn">⚠️ ${formatShareText(unit)}</span>`
+          : formatShareText(unit);
+        details.push(`• <b>${f.code} ${f.name}</b>（${shareLabel}）：理论 ${fmt(th)} 元 ｜ 预估冻结 <b>${fmt(fr)} 元 (${(fr/10000).toFixed(2)}万)</b>`);
       }
     } else {
       thCell.textContent = '-'; frCell.textContent = '-';
       if (chk) {
         count++;
-        details.push(`• <b>${f.code} ${f.name}</b>：请先展开详情并在该行填入最小申购单位`);
+        details.push(`• <b>${f.code} ${f.name}</b>：请先展开详情并在该行填入申购份额`);
       }
     }
   });
