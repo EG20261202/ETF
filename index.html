@@ -43,7 +43,7 @@
 <body>
 <div class="wrap">
   <h2>跨境 ETF 申购资金计算器</h2>
-  <div class="sub">数据更新时间：2026-12-03 08:41:03（⚠️ 标示为非 100 万份标的，下单时请特别留意申购份额）</div>
+  <div class="sub">数据更新时间：2026-12-03 08:45:44（⚠️ 标示为非 100 万份标的，下单时请特别留意申购份额）</div>
   <div class="ex-links">
     <a class="ex-btn" href="https://www.sse.com.cn/disclosure/fund/etflist/" target="_blank">🔗 上交所 ETF 清单（5开头）</a>
     <a class="ex-btn" href="https://www.szse.cn/disclosure/fund/currency/index.html" target="_blank">🔗 深交所 ETF 清单（159开头）</a>
@@ -66,7 +66,7 @@
     <table>
       <thead>
         <tr>
-          <th>选</th><th>代码</th><th>标的名称</th><th>申购状态</th><th>申购份额</th>
+          <th>选</th><th>代码</th><th>标的名称</th><th>申购份额</th><th>申购状态</th><th>当日篮子数</th>
           <th class="detail-col">清单日期</th><th class="detail-col">净值日期</th>
           <th class="detail-col">最新净值</th><th class="detail-col">修改份额(份)</th>
           <th class="detail-col">理论资金(元)</th><th>预估冻结(元)</th>
@@ -100,6 +100,12 @@ function shareBadgeHtml(unit) {
   return `<span style="font-weight:bold;color:#1F4E78;">${txt}</span>`;
 }
 
+function basketBadge(f) {
+  if (!f.fetched) return `<span class="badge b-unk">未获取</span>`;
+  if (f.can_create === false) return `<span class="badge b-no">0 篮</span>`;
+  return `<span style="font-weight:bold;color:#1F4E78;">${f.total_baskets_str}</span>`;
+}
+
 funds.forEach((f, i) => {
   const tr = document.createElement('tr');
   tr.id = 'row_' + i;
@@ -108,8 +114,9 @@ funds.forEach((f, i) => {
     <td><input type="checkbox" id="chk_${i}" onchange="calc()"></td>
     <td>${f.code}</td>
     <td style="text-align:left;white-space:nowrap;">${f.name}</td>
-    <td>${statusBadge(f)}</td>
     <td style="white-space:nowrap;" id="sh_${i}">${shareBadgeHtml(f.unit)}</td>
+    <td>${statusBadge(f)}</td>
+    <td style="white-space:nowrap;">${basketBadge(f)}</td>
     <td class="detail-col" style="white-space:nowrap;">${f.pcf_date || '-'}</td>
     <td class="detail-col" style="white-space:nowrap;">${f.nav_date || '-'}</td>
     <td class="detail-col num">${f.nav !== null ? f.nav.toFixed(4) : '-'}</td>
