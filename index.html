@@ -43,13 +43,21 @@
   .b-warn { background: #fff3cd; color: #b45309; border: 1px solid #f59e0b; }
   .b-unk { background: #f1f5f9; color: #475569; }
   .tag { font-size: 11px; color: #64748b; margin-left: 2px; }
-  .docs-box { margin-top: 16px; padding: 12px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 12px; color: #334155; }
-  .docs-title { font-weight: bold; color: #1F4E78; font-size: 13px; margin-bottom: 8px; }
-  .docs-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px; }
-  .docs-row:last-child { margin-bottom: 0; }
-  .docs-lbl { color: #64748b; font-weight: 600; min-width: 112px; }
-  .doc-link { display: inline-block; padding: 3px 9px; border-radius: 5px; background: #fff; border: 1px solid #cbd5e1; color: #1d4ed8; text-decoration: none; font-weight: 500; }
+  .docs-box { margin-top: 18px; padding: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 12px; color: #334155; }
+  .docs-title { font-weight: bold; color: #1F4E78; font-size: 14px; margin-bottom: 10px; }
+  .brk-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+  .brk-card:last-child { margin-bottom: 0; }
+  .brk-card-hd { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 4px; }
+  .brk-card-name { font-weight: bold; color: #1F4E78; font-size: 13px; min-width: 66px; }
+  .brk-card-note { color: #475569; font-size: 12px; line-height: 1.6; }
+  .chg-note { margin-top: 5px; padding: 5px 8px; background: #fffbeb; border-left: 3px solid #f59e0b; border-radius: 4px; color: #92400e; font-size: 12px; line-height: 1.5; }
+  .doc-link { display: inline-block; padding: 3px 9px; border-radius: 5px; background: #f8fafc; border: 1px solid #cbd5e1; color: #1d4ed8; text-decoration: none; font-weight: 500; }
   .doc-link:hover { background: #eef4ff; border-color: #93c5fd; }
+  .ev-details { margin-top: 4px; }
+  .ev-details summary { cursor: pointer; color: #1d4ed8; font-weight: 600; font-size: 12px; user-select: none; }
+  .ev-list { margin: 8px 0 0; padding-left: 16px; line-height: 1.8; color: #334155; }
+  .ev-list a { color: #1d4ed8; text-decoration: underline; }
+  .ev-pending { color: #b45309; font-weight: 600; }
   .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 9999; width: calc(100% - 28px); max-width: 420px; box-sizing: border-box; background: #fff; border: 2px solid #2F5597; border-left: 6px solid #2F5597; border-radius: 12px; box-shadow: 0 10px 30px rgba(15,23,42,0.28); padding: 13px 15px; font-size: 14px; line-height: 1.6; display: none; }
   .toast.warn { border-color: #d97706; border-left-color: #dc2626; }
   .toast-hd { display: flex; justify-content: space-between; align-items: center; font-weight: bold; color: #1F4E78; margin-bottom: 4px; }
@@ -69,7 +77,7 @@
 <div class="wrap">
   <h2>跨境 ETF 申购资金计算器</h2>
   <div class="sub">
-    数据更新时间：2026-12-04 09:52:20（⚠️ 为非 100 万份标的；输入可用资金后，<span class="code-pill code-afford" style="padding:0 5px;">绿色代码</span> 表示当前剩余资金够申购且开放申购）
+    数据更新时间：2026-12-04 10:07:34（⚠️ 为非 100 万份标的；输入可用资金后，<span class="code-pill code-afford" style="padding:0 5px;">绿色代码</span> 表示当前剩余资金够申购且开放申购）
   </div>
   <div class="notice-fresh">✅ 全部 24 只基金净值均已更新至 2026-12-02（T-2），预估冻结金额按最新净值 × 申购份额 × (1+溢价%) 计算。</div>
 
@@ -102,27 +110,125 @@
   </div>
 
   <div class="docs-box">
-    <div class="docs-title">📂 支持券商原始清单与单只基金核验</div>
-    <div class="docs-row">
-      <span class="docs-lbl">原始 Excel 下载：</span>
-      <a class="doc-link" href="docs/huajin_etf_20260930.xlsx" download="2026年华金证券ETF产品一级交易商权限清单（2026-9-30）.xlsx">📄 华金证券（2026-09-30）</a>
-      <a class="doc-link" href="docs/shanxi_etf_202609.xls" download="山西证券支持的ETF信息表202609.xls">📄 山西证券（2026-09）</a>
-      <a class="doc-link" href="docs/shiji_etf_20260825.xlsx" download="世纪ETF申赎产品上线清单20260825.xlsx">📄 世纪证券（2026-08-25）</a>
+    <div class="docs-title">📂 原始数据</div>
+
+    <!-- 1. 华金证券 -->
+    <div class="brk-card">
+      <div class="brk-card-hd">
+        <span class="brk-card-name">华金证券</span>
+        <a class="doc-link" href="docs/huajin_etf_20260930.xlsx" download="2026年华金证券ETF产品一级交易商权限清单（2026-9-30）.xlsx">📄 下载原始清单（2026-09-30）.xlsx</a>
+      </div>
+      <div class="brk-card-note">基线清单（2026-09-30）支持 22 只，不含 513400、159513。</div>
+      <div class="chg-note">
+        📌 <b>2026-11-30 变更：</b>大成基金发布官方公告，自 2026-11-30 起新增华金证券为 <b>159513（纳指100ETF大成）</b>申购赎回代办券商（当前仅 513400 不支持）。
+        <a href="https://www.cfi.net.cn/p20261129000566.html" target="_blank" rel="noopener" style="color:#1d4ed8;margin-left:4px;">查看公告原文</a> ｜
+        <a href="https://www.sse.com.cn/disclosure/fund/announcement/c/new/2026-11-30/516610_20261130_9CT2.pdf" target="_blank" rel="noopener" style="color:#1d4ed8;">上交所PDF</a>
+      </div>
     </div>
-    <div class="docs-row">
-      <span class="docs-lbl">单只基金核验：</span>
-      <input id="lookupCode" type="text" maxlength="6" placeholder="输入6位基金代码 如 159509" style="width:180px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:5px;font-size:12px;">
-      <button onclick="openFundBrokerCheck()" style="padding:4px 10px;border:none;border-radius:5px;background:#2F5597;color:#fff;cursor:pointer;font-size:12px;">🔍 直达该基金代办券商公告</button>
+
+    <!-- 2. 山西证券 -->
+    <div class="brk-card">
+      <div class="brk-card-hd">
+        <span class="brk-card-name">山西证券</span>
+        <a class="doc-link" href="docs/shanxi_etf_202609.xls" download="山西证券支持的ETF信息表202609.xls">📄 下载原始清单（2026-09）.xls</a>
+      </div>
+      <div class="brk-card-note">按清单「PD券商标志=是」核对，当前 24 只基金全部支持，暂无后续变更。</div>
+    </div>
+
+    <!-- 3. 世纪证券 -->
+    <div class="brk-card">
+      <div class="brk-card-hd">
+        <span class="brk-card-name">世纪证券</span>
+        <a class="doc-link" href="docs/shiji_etf_20260825.xlsx" download="世纪ETF申赎产品上线清单20260825.xlsx">📄 下载原始清单（2026-08-25）.xlsx</a>
+      </div>
+      <div class="brk-card-note">按清单「可交易」核对，支持 19 只；<b>159659、513870、159509、513350、159529</b> 暂不支持，暂无后续变更。</div>
+    </div>
+
+    <!-- 4. 招商证券 -->
+    <div class="brk-card">
+      <div class="brk-card-hd">
+        <span class="brk-card-name">招商证券</span>
+        <span class="brk-card-note">官网无公开汇总表，以下逐只查证自基金官方招募说明书与交易所公告（22 只已见原文实锤，2 只待实盘复核）</span>
+      </div>
+      <details class="ev-details">
+        <summary>▶ 点击展开 / 折叠：招商证券 24 只基金逐只查证方式与官方证据链接</summary>
+        <ul class="ev-list">
+          <li><b>159612 标普500ETF国泰</b>：已核实 — <a href="https://epaper.stcn.com/att/202410/24/ZQ24B112-QX_eBook.pdf" target="_blank" rel="noopener">国泰基金公告（2024-10-24）</a></li>
+          <li><b>159655 标普500ETF华夏</b>：已核实 — <a href="https://finance.sina.com.cn/jjxw/2024-01-04/doc-inaaiftk4213640.shtml" target="_blank" rel="noopener">华夏基金公告（2024-01-04）</a></li>
+          <li><b>513500 标普500ETF博时</b>：已核实 — <a href="https://www.sse.com.cn/disclosure/fund/announcement/c/new/2026-01-12/513500_20260112_M3JH.pdf" target="_blank" rel="noopener">上交所一级交易商名单公告（2026-01-12）</a></li>
+          <li><b>513650 标普500ETF南方</b>：已核实 — <a href="http://www.sse.com.cn/disclosure/fund/announcement/c/new/2023-03-30/513650_20230330_N2LB.pdf" target="_blank" rel="noopener">上市交易公告书</a></li>
+          <li><b>513400 道琼斯ETF鹏华</b>：已核实 — <a href="https://fundf10.eastmoney.com/jjgg_513400.html" target="_blank" rel="noopener">鹏华道琼斯基金公告（含招商证券代办公告）</a></li>
+          <li><b>513850 美国50ETF易方达</b>：已核实 — <a href="http://vip.stock.finance.sina.com.cn/fund/go.php/vAkFundInfo_JJGKXX/q/3594263.phtml" target="_blank" rel="noopener">易方达基金合同生效/发售公告</a></li>
+          <li><b>159577 美国50ETF汇添富</b>：<span class="ev-pending">待实盘/客户经理复核</span>（官网销售机构页动态加载）— <a href="https://fundf10.eastmoney.com/jjgg_159577_1.html" target="_blank" rel="noopener">招募说明书与公告列表</a></li>
+          <li><b>159501 纳指ETF嘉实</b>：已核实 — <a href="https://fund.eastmoney.com/gonggao/159501,AN202306091590629870.html" target="_blank" rel="noopener">上市交易公告书</a></li>
+          <li><b>159513 纳指100ETF大成</b>：已核实 — <a href="https://fund.eastmoney.com/gonggao/159513,AN202307251592606469.html" target="_blank" rel="noopener">上市交易公告书</a></li>
+          <li><b>159632 纳指ETF华安</b>：已核实 — <a href="https://www.huaan.com.cn/funds/159632/index.shtml" target="_blank" rel="noopener">华安基金官网销售机构列表</a></li>
+          <li><b>159659 纳指100ETF招商</b>：已核实 — <a href="http://www.cmfchina.com/upload/20230420/202304201681952033319.pdf" target="_blank" rel="noopener">上市交易公告书</a></li>
+          <li><b>159660 纳指ETF汇添富</b>：<span class="ev-pending">待实盘/客户经理复核</span>（官网销售机构页动态加载）— <a href="https://www.99fund.com/main/products/pofund/159660/fundgg.shtml" target="_blank" rel="noopener">汇添富官网更新招募说明书</a></li>
+          <li><b>159696 纳指ETF易方达</b>：已核实 — <a href="https://www.efunds.com.cn/fund/159696_org.shtml" target="_blank" rel="noopener">易方达官网销售机构页</a></li>
+          <li><b>159941 纳指ETF广发</b>：已核实 — <a href="https://www.gffunds.com.cn/funds/?fundcode=159941" target="_blank" rel="noopener">广发基金官网</a> / <a href="https://pdf.dfcfw.com/pdf/H2_AN202104011480002643_1.pdf?1617263669000.pdf" target="_blank" rel="noopener">更新招募说明书</a></li>
+          <li><b>513100 纳指ETF国泰</b>：已核实 — <a href="https://st.gtfund.com/report/2019/08/%E5%9B%BD%E6%B3%B0%E5%9F%BA%E9%87%91%E7%AE%A1%E7%90%86%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8%E5%85%B3%E4%BA%8E%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E4%BA%A4%E6%98%93%E5%9E%8B%E5%BC%80%E6%94%BE%E5%BC%8F%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E5%A2%9E%E5%8A%A0%E4%B8%80%E7%BA%A7%E4%BA%A4%E6%98%93%E5%95%86%E7%9A%84%E5%85%AC%E5%91%8A.pdf" target="_blank" rel="noopener">国泰一级交易商公告</a></li>
+          <li><b>513110 纳指ETF华泰柏瑞</b>：已核实 — <a href="http://pdf.dfcfw.com/pdf/H2_AN202303151584270012_1.pdf" target="_blank" rel="noopener">上市交易公告书</a></li>
+          <li><b>513300 纳指ETF华夏</b>：已核实 — <a href="https://www.chinaamc.com/upload/resources/file/2026/05/29/19d46bc769c445dc83835a3c1e379776.pdf" target="_blank" rel="noopener">更新招募说明书（2026-05 第78页）</a></li>
+          <li><b>513390 纳指100ETF博时</b>：已核实 — <a href="https://www.sse.com.cn/disclosure/fund/announcement/c/new/2026-09-18/513390_20260918_04D6.pdf" target="_blank" rel="noopener">上交所一级交易商公告（2026-09-18）</a></li>
+          <li><b>513870 纳指ETF富国</b>：已核实 — <a href="https://www.fullgoal.com.cn/wbs-file/fund_report/20250822/CN_50100000_513870_FA010030_20250003.pdf" target="_blank" rel="noopener">更新招募说明书（2025-08）</a></li>
+          <li><b>159509 纳指科技ETF景顺</b>：已核实 — <a href="https://epaper.stcn.com/att/202512/29/ZQ29B013-SS_eBook.pdf" target="_blank" rel="noopener">景顺长城公告（2025-12-29）</a></li>
+          <li><b>513290 纳指生物科技ETF汇添富</b>：已核实 — <a href="https://fund.eastmoney.com/gonggao/513290,AN202508281736068523.html" target="_blank" rel="noopener">2025年中期报告</a></li>
+          <li><b>513350 标普油气ETF富国</b>：已核实 — <a href="http://pdf.dfcfw.com/pdf/H2_AN202408021639124857_1.pdf" target="_blank" rel="noopener">招募说明书</a></li>
+          <li><b>159518 标普油气ETF嘉实</b>：已核实 — <a href="http://static.cninfo.com.cn/finalpage/2026-09-16/1225565060.PDF" target="_blank" rel="noopener">更新招募说明书（2026-09）</a></li>
+          <li><b>159529 标普消费ETF景顺</b>：已核实 — <a href="https://epaper.stcn.com/att/202512/29/ZQ29B013-SS_eBook.pdf" target="_blank" rel="noopener">景顺长城公告（2025-12-29）</a></li>
+        </ul>
+      </details>
+    </div>
+
+    <!-- 5. 华泰证券 -->
+    <div class="brk-card">
+      <div class="brk-card-hd">
+        <span class="brk-card-name">华泰证券</span>
+        <span class="brk-card-note">官网无公开汇总表，以下逐只查证自基金官方招募说明书与交易所公告（20 只已见原文实锤，4 只待实盘复核）</span>
+      </div>
+      <details class="ev-details">
+        <summary>▶ 点击展开 / 折叠：华泰证券 24 只基金逐只查证方式与官方证据链接</summary>
+        <ul class="ev-list">
+          <li><b>159612 标普500ETF国泰</b>：<span class="ev-pending">待实盘/客户经理复核</span> — <a href="http://static.cninfo.com.cn/finalpage/2026-09-21/1225572017.PDF" target="_blank" rel="noopener">更新招募说明书 PDF（2026-09）</a></li>
+          <li><b>159655 标普500ETF华夏</b>：已核实 — <a href="https://www.chinaamc.com/upload/resources/file/2026/07/21/e0081723a3344fdf9d627f405767c88a.pdf" target="_blank" rel="noopener">2026年第2季度报告</a></li>
+          <li><b>513500 标普500ETF博时</b>：已核实 — <a href="https://www.sse.com.cn/disclosure/fund/announcement/c/new/2026-01-12/513500_20260112_M3JH.pdf" target="_blank" rel="noopener">上交所一级交易商名单公告（2026-01-12）</a></li>
+          <li><b>513650 标普500ETF南方</b>：已核实 — <a href="http://www.sse.com.cn/disclosure/fund/announcement/c/new/2023-03-30/513650_20230330_N2LB.pdf" target="_blank" rel="noopener">上市交易公告书</a></li>
+          <li><b>513400 道琼斯ETF鹏华</b>：<span class="ev-pending">待实盘/客户经理复核</span> — <a href="https://fundf10.eastmoney.com/jjgg_513400.html" target="_blank" rel="noopener">鹏华道琼斯基金公告列表</a></li>
+          <li><b>513850 美国50ETF易方达</b>：已核实 — <a href="http://vip.stock.finance.sina.com.cn/fund/go.php/vAkFundInfo_JJGKXX/q/3594263.phtml" target="_blank" rel="noopener">易方达基金合同生效/发售公告</a></li>
+          <li><b>159577 美国50ETF汇添富</b>：<span class="ev-pending">待实盘/客户经理复核</span>（官网销售机构页动态加载）— <a href="https://fundf10.eastmoney.com/jjgg_159577_1.html" target="_blank" rel="noopener">招募说明书与公告列表</a></li>
+          <li><b>159501 纳指ETF嘉实</b>：已核实 — <a href="https://fund.eastmoney.com/gonggao/159501,AN202306091590629870.html" target="_blank" rel="noopener">上市交易公告书</a></li>
+          <li><b>159513 纳指100ETF大成</b>：已核实 — <a href="https://pdf.dfcfw.com/pdf/H2_AN202401301619519531_1.pdf" target="_blank" rel="noopener">新增华泰证券代办公告（2024-01-31）</a></li>
+          <li><b>159632 纳指ETF华安</b>：已核实 — <a href="https://www.huaan.com.cn/funds/159632/index.shtml" target="_blank" rel="noopener">华安基金官网销售机构列表</a></li>
+          <li><b>159659 纳指100ETF招商</b>：已核实 — <a href="http://www.cmfchina.com/upload/20230420/202304201681952033319.pdf" target="_blank" rel="noopener">上市交易公告书</a></li>
+          <li><b>159660 纳指ETF汇添富</b>：<span class="ev-pending">待实盘/客户经理复核</span>（官网销售机构页动态加载）— <a href="https://www.99fund.com/main/products/pofund/159660/fundgg.shtml" target="_blank" rel="noopener">汇添富官网更新招募说明书</a></li>
+          <li><b>159696 纳指ETF易方达</b>：已核实 — <a href="https://notice.10jqka.com.cn/api/pdf/90da46a72df2b6b9.pdf" target="_blank" rel="noopener">基金份额发售公告</a></li>
+          <li><b>159941 纳指ETF广发</b>：已核实 — <a href="https://www.gffunds.com.cn/funds/?fundcode=159941" target="_blank" rel="noopener">广发基金官网</a> / <a href="https://pdf.dfcfw.com/pdf/H2_AN202104011480002643_1.pdf?1617263669000.pdf" target="_blank" rel="noopener">更新招募说明书</a></li>
+          <li><b>513100 纳指ETF国泰</b>：已核实 — <a href="https://st.gtfund.com/report/2019/08/%E5%9B%BD%E6%B3%B0%E5%9F%BA%E9%87%91%E7%AE%A1%E7%90%86%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8%E5%85%B3%E4%BA%8E%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B100%E4%BA%A4%E6%98%93%E5%9E%8B%E5%BC%80%E6%94%BE%E5%BC%8F%E6%8C%87%E6%95%B0%E8%AF%81%E5%88%B8%E6%8A%95%E8%B5%84%E5%9F%BA%E9%87%91%E5%A2%9E%E5%8A%A0%E4%B8%80%E7%BA%A7%E4%BA%A4%E6%98%93%E5%95%86%E7%9A%84%E5%85%AC%E5%91%8A.pdf" target="_blank" rel="noopener">新增华泰证券为一级交易商公告</a></li>
+          <li><b>513110 纳指ETF华泰柏瑞</b>：已核实 — <a href="http://pdf.dfcfw.com/pdf/H2_AN202303151584270012_1.pdf" target="_blank" rel="noopener">上市交易公告书</a></li>
+          <li><b>513300 纳指ETF华夏</b>：已核实 — <a href="https://www.chinaamc.com/upload/resources/file/2026/05/29/19d46bc769c445dc83835a3c1e379776.pdf" target="_blank" rel="noopener">更新招募说明书（2026-05 第78页）</a></li>
+          <li><b>513390 纳指100ETF博时</b>：已核实 — <a href="https://www.sse.com.cn/disclosure/fund/announcement/c/new/2026-09-18/513390_20260918_04D6.pdf" target="_blank" rel="noopener">上交所一级交易商公告（2026-09-18）</a></li>
+          <li><b>513870 纳指ETF富国</b>：已核实 — <a href="https://www.fullgoal.com.cn/wbs-file/fund_report/20250822/CN_50100000_513870_FA010030_20250003.pdf" target="_blank" rel="noopener">更新招募说明书（2025-08）</a></li>
+          <li><b>159509 纳指科技ETF景顺</b>：已核实 — <a href="https://epaper.stcn.com/att/202512/29/ZQ29B013-SS_eBook.pdf" target="_blank" rel="noopener">景顺长城公告（2025-12-29）</a></li>
+          <li><b>513290 纳指生物科技ETF汇添富</b>：已核实 — <a href="http://www.99fund.com/main/a/20220824/12759545.shtml" target="_blank" rel="noopener">开放日常申购赎回公告</a></li>
+          <li><b>513350 标普油气ETF富国</b>：已核实 — <a href="http://pdf.dfcfw.com/pdf/H2_AN202408021639124857_1.pdf" target="_blank" rel="noopener">招募说明书</a></li>
+          <li><b>159518 标普油气ETF嘉实</b>：已核实 — <a href="http://static.cninfo.com.cn/finalpage/2026-09-16/1225565060.PDF" target="_blank" rel="noopener">更新招募说明书（2026-09）</a></li>
+          <li><b>159529 标普消费ETF景顺</b>：已核实 — <a href="https://epaper.stcn.com/att/202512/29/ZQ29B013-SS_eBook.pdf" target="_blank" rel="noopener">景顺长城公告（2025-12-29）</a></li>
+        </ul>
+      </details>
+    </div>
+
+    <!-- 快捷查单只基金销售公告 -->
+    <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+      <input id="lookupCode" type="text" maxlength="6" placeholder="输入6位代码查最新代办公告 如 159513" style="width:220px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:5px;font-size:12px;">
+      <button onclick="openFundBrokerCheck()" style="padding:4px 10px;border:none;border-radius:5px;background:#2F5597;color:#fff;cursor:pointer;font-size:12px;">🔍 直达基金销售公告</button>
       <a class="doc-link" href="https://www.sse.com.cn/assortment/fund/etf/list/" target="_blank" rel="noopener">📋 上交所ETF一级交易商列表</a>
-    </div>
-    <div style="font-size:11px;color:#64748b;margin-top:4px;">
-      注：招商证券、华泰证券官网未公开汇总下载表；输入任意基金代码点“直达该基金代办券商公告”即可直接查看该基金在天天基金的销售/新增一级交易商公告。
     </div>
   </div>
 </div>
 
 <script>
-const funds = [{"code": "159612", "name": "标普500ETF国泰", "nav_date": "2026-12-02", "nav": 1.8415, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "禁止", "can_create": false, "total_baskets_str": "0 篮", "prem_str": "+9.76%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "159655", "name": "标普500ETF华夏", "nav_date": "2026-12-02", "nav": 1.7951, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "1 篮", "prem_str": "+9.20%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "513500", "name": "标普500ETF博时", "nav_date": "2026-12-02", "nav": 2.3477, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets_str": "0 篮", "prem_str": "+10.13%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "513650", "name": "标普500ETF南方", "nav_date": "2026-12-02", "nav": 1.7891, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets_str": "10 篮", "prem_str": "+8.96%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "513400", "name": "道琼斯ETF鹏华", "nav_date": "2026-12-02", "nav": 1.2527, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets_str": "1 篮", "prem_str": "+1.91%", "prem_tag": "实时", "brokers": ["招商", "华泰", "山西", "世纪"]}, {"code": "513850", "name": "美国50ETF易方达", "nav_date": "2026-12-02", "nav": 1.6417, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets_str": "1 篮", "prem_str": "+9.31%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "159577", "name": "美国50ETF汇添富", "nav_date": "2026-12-02", "nav": 1.4728, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "0.5 篮", "prem_str": "+9.03%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "159501", "name": "纳指ETF嘉实", "nav_date": "2026-12-02", "nav": 1.7175, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "10 篮", "prem_str": "+18.16%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "159513", "name": "纳指100ETF大成", "nav_date": "2026-12-02", "nav": 1.521, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "15 篮", "prem_str": "+13.89%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "159632", "name": "纳指ETF华安", "nav_date": "2026-12-02", "nav": 2.0768, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "1 篮", "prem_str": "+15.22%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "159659", "name": "纳指100ETF招商", "nav_date": "2026-12-02", "nav": 1.9769, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "1 篮", "prem_str": "+16.58%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西"]}, {"code": "159660", "name": "纳指ETF汇添富", "nav_date": "2026-12-02", "nav": 1.9977, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "0.5 篮", "prem_str": "+15.62%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "159696", "name": "纳指ETF易方达", "nav_date": "2026-12-02", "nav": 1.7029, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "1 篮", "prem_str": "+17.89%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "159941", "name": "纳指ETF广发", "nav_date": "2026-12-02", "nav": 1.366, "unit": 1300000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "1 篮", "prem_str": "+16.30%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "513100", "name": "纳指ETF国泰", "nav_date": "2026-12-02", "nav": 1.8281, "unit": 500000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets_str": "0 篮", "prem_str": "+17.78%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "513110", "name": "纳指ETF华泰柏瑞", "nav_date": "2026-12-02", "nav": 2.0993, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets_str": "2 篮", "prem_str": "+14.08%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "513300", "name": "纳指ETF华夏", "nav_date": "2026-12-02", "nav": 2.2664, "unit": 750000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets_str": "1 篮", "prem_str": "+15.59%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "513390", "name": "纳指100ETF博时", "nav_date": "2026-12-02", "nav": 2.052, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets_str": "0 篮", "prem_str": "+15.55%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "513870", "name": "纳指ETF富国", "nav_date": "2026-12-02", "nav": 1.7413, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets_str": "0 篮", "prem_str": "+15.86%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西"]}, {"code": "159509", "name": "纳指科技ETF景顺", "nav_date": "2026-12-02", "nav": 1.9998, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "禁止", "can_create": false, "total_baskets_str": "0 篮", "prem_str": "+36.89%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西"]}, {"code": "513290", "name": "纳指生物科技ETF汇添富", "nav_date": "2026-12-02", "nav": 1.8613, "unit": 500000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets_str": "0 篮", "prem_str": "+9.23%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "513350", "name": "标普油气ETF富国", "nav_date": "2026-12-02", "nav": 1.2341, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets_str": "0 篮", "prem_str": "+1.57%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西"]}, {"code": "159518", "name": "标普油气ETF嘉实", "nav_date": "2026-12-02", "nav": 1.1768, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "1 篮", "prem_str": "+0.79%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "159529", "name": "标普消费ETF景顺", "nav_date": "2026-12-02", "nav": 1.3508, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "禁止", "can_create": false, "total_baskets_str": "0 篮", "prem_str": "+2.81%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西"]}];
+const funds = [{"code": "159612", "name": "标普500ETF国泰", "nav_date": "2026-12-02", "nav": 1.8415, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "禁止", "can_create": false, "total_baskets_str": "0 篮", "prem_str": "+9.77%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "159655", "name": "标普500ETF华夏", "nav_date": "2026-12-02", "nav": 1.7951, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "1 篮", "prem_str": "+9.16%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "513500", "name": "标普500ETF博时", "nav_date": "2026-12-02", "nav": 2.3477, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets_str": "0 篮", "prem_str": "+10.14%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "513650", "name": "标普500ETF南方", "nav_date": "2026-12-02", "nav": 1.7891, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets_str": "10 篮", "prem_str": "+8.96%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "513400", "name": "道琼斯ETF鹏华", "nav_date": "2026-12-02", "nav": 1.2527, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets_str": "1 篮", "prem_str": "+1.83%", "prem_tag": "实时", "brokers": ["招商", "华泰", "山西", "世纪"]}, {"code": "513850", "name": "美国50ETF易方达", "nav_date": "2026-12-02", "nav": 1.6417, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets_str": "1 篮", "prem_str": "+9.32%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "159577", "name": "美国50ETF汇添富", "nav_date": "2026-12-02", "nav": 1.4728, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "0.5 篮", "prem_str": "+9.04%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "159501", "name": "纳指ETF嘉实", "nav_date": "2026-12-02", "nav": 1.7175, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "10 篮", "prem_str": "+18.17%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "159513", "name": "纳指100ETF大成", "nav_date": "2026-12-02", "nav": 1.521, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "15 篮", "prem_str": "+13.90%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "159632", "name": "纳指ETF华安", "nav_date": "2026-12-02", "nav": 2.0768, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "1 篮", "prem_str": "+15.23%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "159659", "name": "纳指100ETF招商", "nav_date": "2026-12-02", "nav": 1.9769, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "1 篮", "prem_str": "+16.59%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西"]}, {"code": "159660", "name": "纳指ETF汇添富", "nav_date": "2026-12-02", "nav": 1.9977, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "0.5 篮", "prem_str": "+15.62%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "159696", "name": "纳指ETF易方达", "nav_date": "2026-12-02", "nav": 1.7029, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "1 篮", "prem_str": "+17.90%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "159941", "name": "纳指ETF广发", "nav_date": "2026-12-02", "nav": 1.366, "unit": 1300000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "1 篮", "prem_str": "+16.31%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "513100", "name": "纳指ETF国泰", "nav_date": "2026-12-02", "nav": 1.8281, "unit": 500000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets_str": "0 篮", "prem_str": "+17.79%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "513110", "name": "纳指ETF华泰柏瑞", "nav_date": "2026-12-02", "nav": 2.0993, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets_str": "2 篮", "prem_str": "+14.09%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "513300", "name": "纳指ETF华夏", "nav_date": "2026-12-02", "nav": 2.2664, "unit": 750000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets_str": "1 篮", "prem_str": "+15.60%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "513390", "name": "纳指100ETF博时", "nav_date": "2026-12-02", "nav": 2.052, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets_str": "0 篮", "prem_str": "+15.56%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "513870", "name": "纳指ETF富国", "nav_date": "2026-12-02", "nav": 1.7413, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets_str": "0 篮", "prem_str": "+15.87%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西"]}, {"code": "159509", "name": "纳指科技ETF景顺", "nav_date": "2026-12-02", "nav": 1.9998, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "禁止", "can_create": false, "total_baskets_str": "0 篮", "prem_str": "+36.90%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西"]}, {"code": "513290", "name": "纳指生物科技ETF汇添富", "nav_date": "2026-12-02", "nav": 1.8613, "unit": 500000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets_str": "0 篮", "prem_str": "+9.03%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "513350", "name": "标普油气ETF富国", "nav_date": "2026-12-02", "nav": 1.2341, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets_str": "0 篮", "prem_str": "+1.58%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西"]}, {"code": "159518", "name": "标普油气ETF嘉实", "nav_date": "2026-12-02", "nav": 1.1768, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "允许", "can_create": true, "total_baskets_str": "1 篮", "prem_str": "+0.89%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西", "世纪"]}, {"code": "159529", "name": "标普消费ETF景顺", "nav_date": "2026-12-02", "nav": 1.3508, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-04", "allow_status_str": "禁止", "can_create": false, "total_baskets_str": "0 篮", "prem_str": "+2.74%", "prem_tag": "实时", "brokers": ["招商", "华泰", "华金", "山西"]}];
 const ALL_BROKERS = ["招商", "华泰", "华金", "山西", "世纪"];
 const TODAY_STR = "2026-12-04";
 const tbody = document.getElementById('tbody');
