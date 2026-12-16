@@ -85,6 +85,9 @@
   .rec-apply-btn { width: 100%; padding: 6px 10px; border: none; border-radius: 6px; background: #2F5597; color: #fff; font-size: 12px; font-weight: bold; cursor: pointer; }
   .rec-apply-btn:hover { background: #1F4E78; }
   .rec-apply-btn.applied { background: #15803d; }
+  .rec-hint { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: #eef4ff; border: 1px solid #bfdbfe; border-left: 4px solid #2F5597; border-radius: 6px; padding: 7px 10px; margin-bottom: 10px; font-size: 12px; color: #1e3a8a; line-height: 1.5; }
+  .rec-undo-btn { padding: 3px 9px; border: 1px solid #2F5597; border-radius: 5px; background: #fff; color: #2F5597; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .rec-undo-btn:hover { background: #dbeafe; }
   .rec-empty { font-size: 13px; color: #64748b; padding: 6px 2px; }
 </style>
 </head>
@@ -99,13 +102,13 @@
 <div class="wrap">
   <h2>跨境 ETF 申购资金计算器</h2>
   <div class="sub">
-    数据更新时间：2026-12-16 22:00:14（⚠️ 为非 100 万份标的；输入可用资金后，<span class="code-pill code-afford" style="padding:0 5px;">绿色代码</span> 表示当前剩余资金够申购且开放申购）
+    数据更新时间：2026-12-16 22:20:28（⚠️ 为非 100 万份标的；输入可用资金后，<span class="code-pill code-afford" style="padding:0 5px;">绿色代码</span> 表示当前剩余资金够申购且开放申购）
   </div>
-  <div class="notice-fresh">📊 当前基金最新净值日期：2026-12-16（T日，5只） ｜ 2026-12-15（T-1，24只），预估冻结金额均按各基金最新净值 × 申购份额 × 1.1 倍自动计算。</div>
+  <div class="notice-fresh">📊 当前基金最新净值日期：2026-12-16（T日，5只） ｜ 2026-12-15（T-1，24只），预估冻结金额均按各基金已披露的最新净值自动计算。</div>
 
   <div class="bar">
     <label>可用资金(万元)：<input id="cash" type="number" step="1" placeholder="如 500" oninput="calc()" onchange="calc()"></label>
-    <span style="color:#1F4E78;font-weight:bold;background:#e0ecff;padding:4px 10px;border-radius:5px;">预估冻结：1.1 倍</span>
+    <label>溢价(%)：<input id="prem" type="number" step="1" value="10" oninput="calc()" onchange="calc()"></label>
     <button onclick="clearAll()">清空勾选</button>
     <button style="background:#0f766e;" onclick="forceRefresh()">🔄 刷新页面</button>
   </div>
@@ -123,6 +126,12 @@
     <div class="rec-hd">
       <div class="rec-title">✨ 智能申购组合推荐（按篮子数 &amp; 溢价率自动优选）</div>
       <div class="rec-controls">
+        <label>推荐模式：
+          <select id="recScope" onchange="renderRecommendations()">
+            <option value="remain" selected>剩余资金续配（保留已选）</option>
+            <option value="all">全部资金重算（覆盖已选）</option>
+          </select>
+        </label>
         <label>最低篮子数：
           <select id="recMinBasket" onchange="renderRecommendations()">
             <option value="1" selected>不限(≥1篮)</option>
@@ -143,6 +152,7 @@
       </div>
     </div>
     <div id="recBody">
+      <div id="recHint" class="rec-hint" style="display:none;"></div>
       <div id="recCards" class="rec-cards"></div>
     </div>
   </div>
@@ -152,7 +162,7 @@
       <thead>
         <tr>
           <th>选</th><th>代码</th><th style="text-align:left;">标的名称</th><th>申购份额</th>
-          <th>申购状态</th><th>当日篮子数</th><th>支持券商</th><th>T-1溢价率</th><th>预估冻结(×1.1)</th><th>最新净值</th>
+          <th>申购状态</th><th>当日篮子数</th><th>支持券商</th><th>T-1溢价率</th><th>预估冻结(元)</th><th>最新净值</th>
         </tr>
       </thead>
       <tbody id="tbody"></tbody>
@@ -381,6 +391,7 @@ funds.forEach((f, i) => {
 function fmt(n) { return Math.round(n).toLocaleString('zh-CN'); }
 
 function clearAll() {
+  lastAppendedIndices = [];
   funds.forEach((_, i) => document.getElementById('chk_' + i).checked = false);
   calc();
 }
@@ -431,6 +442,7 @@ function onCheckFund(i) {
 }
 
 function calc() {
+  const prem = (parseFloat(document.getElementById('prem').value) || 0) / 100;
   const cashWan = parseFloat(document.getElementById('cash').value);
   const hasCash = !isNaN(cashWan) && cashWan > 0;
   let sumTh = 0, sumFr = 0, count = 0;
@@ -446,7 +458,7 @@ function calc() {
 
     if (f.nav !== null && unit > 0) {
       const th = f.nav * unit;
-      const fr = th * 1.1;
+      const fr = th * (1 + prem);
       frValues[i] = fr;
       frCell.textContent = fmt(fr);
       if (chk) {
@@ -457,7 +469,7 @@ function calc() {
         const sup = f.brokers || ALL_BROKERS;
         const unsup = ALL_BROKERS.filter(b => !sup.includes(b));
         const brkNote = unsup.length ? ` ｜ <span style="color:#dc2626;font-weight:bold;">❌ 不支持：${unsup.join('、')}</span>` : '';
-        details.push(`• <b>${f.code} ${f.name}</b>（${shareLabel}）：理论 ${fmt(th)} 元 ｜ 预估冻结(×1.1倍) <b>${fmt(fr)} 元 (${(fr/10000).toFixed(2)}万)</b>${brkNote}`);
+        details.push(`• <b>${f.code} ${f.name}</b>（${shareLabel}）：理论 ${fmt(th)} 元 ｜ 预估冻结 <b>${fmt(fr)} 元 (${(fr/10000).toFixed(2)}万)</b>${brkNote}`);
       }
     } else {
       frValues[i] = null;
@@ -484,7 +496,7 @@ function calc() {
     }
   });
 
-  let totalHtml = `已选 ${count} 只 ｜ 理论：${fmt(sumTh)} 元 (${(sumTh/10000).toFixed(2)}万) ｜ 预估冻结(×1.1倍)：${fmt(sumFr)} 元 (${(sumFr/10000).toFixed(2)}万)`;
+  let totalHtml = `已选 ${count} 只 ｜ 理论：${fmt(sumTh)} 元 (${(sumTh/10000).toFixed(2)}万) ｜ 预估冻结：${fmt(sumFr)} 元 (${(sumFr/10000).toFixed(2)}万)`;
   if (hasCash) {
     const diff = cashWan * 10000 - sumFr;
     if (count > 0) {
@@ -502,6 +514,7 @@ function calc() {
 
 let recCollapsed = false;
 let lastAppliedKey = '';
+let lastAppendedIndices = [];
 
 function toggleRecBody() {
   recCollapsed = !recCollapsed;
@@ -605,18 +618,42 @@ function solveCombo(pool, budgetYuan, scoreFn) {
   };
 }
 
-function applyRecommended(indices) {
-  const set = new Set(indices);
-  funds.forEach((_, i) => {
-    document.getElementById('chk_' + i).checked = set.has(i);
+function applyRecommended(indices, appendMode) {
+  if (appendMode) {
+    const newlyAdded = [];
+    indices.forEach(i => {
+      const el = document.getElementById('chk_' + i);
+      if (el && !el.checked) {
+        el.checked = true;
+        newlyAdded.push(i);
+      }
+    });
+    lastAppendedIndices = newlyAdded;
+  } else {
+    lastAppendedIndices = [];
+    const set = new Set(indices);
+    funds.forEach((_, i) => {
+      document.getElementById('chk_' + i).checked = set.has(i);
+    });
+    lastAppliedKey = indices.slice().sort((a, b) => a - b).join(',');
+  }
+  calc();
+}
+
+function undoLastAppend() {
+  if (!lastAppendedIndices.length) return;
+  lastAppendedIndices.forEach(i => {
+    const el = document.getElementById('chk_' + i);
+    if (el) el.checked = false;
   });
-  lastAppliedKey = indices.slice().sort((a, b) => a - b).join(',');
+  lastAppendedIndices = [];
   calc();
 }
 
 function renderRecommendations() {
   const panel = document.getElementById('recPanel');
   const cardsEl = document.getElementById('recCards');
+  const hintEl = document.getElementById('recHint');
   const cashWan = parseFloat(document.getElementById('cash').value);
   if (isNaN(cashWan) || cashWan <= 0) {
     panel.style.display = 'none';
@@ -625,11 +662,55 @@ function renderRecommendations() {
   panel.style.display = 'block';
 
   const budgetYuan = cashWan * 10000;
+  const premRate = (parseFloat(document.getElementById('prem').value) || 0) / 100;
   const minBasket = parseFloat(document.getElementById('recMinBasket').value) || 1;
   const minPremPct = parseFloat(document.getElementById('recMinPrem').value) || 0;
+  const scope = (document.getElementById('recScope') && document.getElementById('recScope').value) || 'remain';
+
+  // 统计当前已勾选标的及其预估冻结金额
+  const checkedSet = new Set();
+  let checkedCost = 0;
+  funds.forEach((f, idx) => {
+    if (document.getElementById('chk_' + idx).checked) {
+      checkedSet.add(idx);
+      if (f.nav !== null && f.unit > 0) {
+        checkedCost += f.nav * f.unit * (1 + premRate);
+      }
+    }
+  });
+
+  const useRemain = (scope === 'remain' && checkedSet.size > 0);
+  const targetBudget = useRemain ? (budgetYuan - checkedCost) : budgetYuan;
+
+  // 若上次追加的标的已被手动清空，同步清理撤回记录
+  if (lastAppendedIndices.length && !lastAppendedIndices.some(i => checkedSet.has(i))) {
+    lastAppendedIndices = [];
+  }
+  const undoBtnHtml = lastAppendedIndices.length
+    ? `<button class="rec-undo-btn" onclick="undoLastAppend()">↩️ 撤回上次追加(${lastAppendedIndices.length}只)</button>`
+    : '';
+
+  if (useRemain) {
+    hintEl.style.display = 'flex';
+    const remWan = (targetBudget / 10000).toFixed(2);
+    const usedWan = (checkedCost / 10000).toFixed(2);
+    const brkTxt = activeBroker === 'ALL' ? '' : ` ｜ 当前券商筛选：<b>${activeBroker}证券</b>`;
+    hintEl.innerHTML = `<span>📌 已保留您先勾选的 <b>${checkedSet.size}</b> 只标的（冻结 <b>${usedWan}万</b>），以下为剩余 <b>${remWan}万</b> 自动规划的续配组合（已自动排除已选标的）${brkTxt}</span>${undoBtnHtml}`;
+  } else if (checkedSet.size > 0) {
+    hintEl.style.display = 'flex';
+    hintEl.innerHTML = `<span>💡 当前为「全部资金重算」模式，按总资金 <b>${cashWan}万</b> 重新规划（点击下方按钮将覆盖现有勾选）。</span>${undoBtnHtml}`;
+  } else {
+    hintEl.style.display = 'none';
+  }
+
+  if (useRemain && targetBudget <= 0) {
+    cardsEl.innerHTML = `<div class="rec-empty">当前已勾选标的预估冻结已达 <b>${(checkedCost/10000).toFixed(2)}万</b>，剩余可用资金不足以继续追加。如需重新规划，可点击上方「撤回上次追加」或切换为「全部资金重算」。</div>`;
+    return;
+  }
 
   const pool = [];
   funds.forEach((f, idx) => {
+    if (useRemain && checkedSet.has(idx)) return;
     if (f.can_create !== true) return;
     if (f.nav === null || !f.unit || f.unit <= 0) return;
     const sup = f.brokers || ALL_BROKERS;
@@ -642,8 +723,8 @@ function renderRecommendations() {
     if (minPremPct === 0 ? (premPct <= 0) : (premPct < minPremPct)) return;
 
     const theory = f.nav * f.unit;
-    const cost = theory * 1.1;
-    if (cost > budgetYuan) return;
+    const cost = theory * (1 + premRate);
+    if (cost > targetBudget) return;
     pool.push({
       idx,
       f,
@@ -657,14 +738,15 @@ function renderRecommendations() {
 
   if (!pool.length) {
     const brkHint = activeBroker === 'ALL' ? '' : `（当前已筛选：${activeBroker}证券）`;
-    cardsEl.innerHTML = `<div class="rec-empty">当前可用资金 <b>${cashWan}万</b> 下，暂无同时满足「开放申购、篮子数≥${minBasket}、溢价率${minPremPct === 0 ? '>0%' : '≥' + minPremPct + '%'}」的标的组合${brkHint}。可尝试放宽上方筛选条件或增加资金。</div>`;
+    const budgetLabel = useRemain ? `剩余资金 <b>${(targetBudget/10000).toFixed(2)}万</b>` : `可用资金 <b>${cashWan}万</b>`;
+    cardsEl.innerHTML = `<div class="rec-empty">当前${budgetLabel} 下，暂无同时满足「未勾选、开放申购、篮子数≥${minBasket}、溢价率${minPremPct === 0 ? '>0%' : '≥' + minPremPct + '%'}」的标的组合${brkHint}。可尝试放宽上方筛选条件或调整已选标的。</div>`;
     return;
   }
 
   // 方案1：综合优选（溢价收益 × 篮子充裕权重）
-  const cBalanced = solveCombo(pool, budgetYuan, it => it.profit * basketWeight(it.baskets));
+  const cBalanced = solveCombo(pool, targetBudget, it => it.profit * basketWeight(it.baskets));
   // 方案2：溢价优先（最高预期毛利）
-  const cProfit = solveCombo(pool, budgetYuan, it => it.profit);
+  const cProfit = solveCombo(pool, targetBudget, it => it.profit);
   // 方案3：稳健好抢（优先篮子数充裕的标的）
   let safeThreshold = Math.max(minBasket, 5);
   let safePool = pool.filter(it => it.baskets >= safeThreshold);
@@ -673,7 +755,7 @@ function renderRecommendations() {
     safePool = pool.filter(it => it.baskets >= safeThreshold);
   }
   const cSafe = safePool.length
-    ? solveCombo(safePool, budgetYuan, it => it.profit * (0.4 + 0.6 * basketWeight(it.baskets)))
+    ? solveCombo(safePool, targetBudget, it => it.profit * (0.4 + 0.6 * basketWeight(it.baskets)))
     : null;
 
   const rawPlans = [];
@@ -707,7 +789,7 @@ function renderRecommendations() {
     }
   });
 
-  // 检测当前勾选状态是否与某方案一致
+  // 检测当前勾选状态是否与某方案一致（仅全部资金重算模式）
   const curCheckedKey = funds
     .map((_, i) => document.getElementById('chk_' + i).checked ? i : -1)
     .filter(i => i >= 0)
@@ -715,7 +797,7 @@ function renderRecommendations() {
 
   cardsEl.innerHTML = merged.map(p => {
     const c = p.combo;
-    const isApplied = curCheckedKey === c.key;
+    const isApplied = !useRemain && (curCheckedKey === c.key);
     const idxs = c.items.map(x => x.idx);
     const itemsHtml = c.items.map(x => {
       const f = x.f;
@@ -727,6 +809,11 @@ function renderRecommendations() {
       const unitWarn = (f.unit !== 1000000) ? ` <span style="color:#b45309;font-size:11px;">[${formatShareText(f.unit)}]</span>` : '';
       return `<li><b>${f.code} ${f.name}</b>${unitWarn}：${f.total_baskets_str} ｜ 溢价 <b style="color:#c5221f;">${f.prem_str}</b> ｜ 冻结 <b>${(x.cost/10000).toFixed(1)}万</b>${brkWarn}</li>`;
     }).join('');
+    const btnText = useRemain
+      ? '➕ 追加勾选此组合（保留已选）'
+      : (isApplied ? '✓ 已应用到下方勾选' : '✨ 一键勾选此组合');
+    const costLabel = useRemain ? '续配冻结' : '冻结';
+    const utilLabel = useRemain ? '剩余利用率' : '利用率';
     return `
       <div class="rec-card ${p.cls}">
         <div>
@@ -736,15 +823,15 @@ function renderRecommendations() {
           </div>
           <div class="rec-card-sub">${p.sub}</div>
           <div class="rec-metrics">
-            <span>冻结：<b>${(c.totalCost/10000).toFixed(2)}万</b></span>
-            <span>利用率：<b>${c.utilPct.toFixed(1)}%</b></span>
+            <span>${costLabel}：<b>${(c.totalCost/10000).toFixed(2)}万</b></span>
+            <span>${utilLabel}：<b>${c.utilPct.toFixed(1)}%</b></span>
             <span>加权溢价：<b>+${c.avgPrem.toFixed(2)}%</b></span>
             <span class="m-profit">预估毛利：<b>约${fmt(c.totalProfit)}元</b></span>
           </div>
           <ul class="rec-items">${itemsHtml}</ul>
         </div>
-        <button class="rec-apply-btn ${isApplied ? 'applied' : ''}" onclick="applyRecommended([${idxs.join(',')}])">
-          ${isApplied ? '✓ 已应用到下方勾选' : '✨ 一键勾选此组合'}
+        <button class="rec-apply-btn ${isApplied ? 'applied' : ''}" onclick="applyRecommended([${idxs.join(',')}], ${useRemain})">
+          ${btnText}
         </button>
       </div>`;
   }).join('');
