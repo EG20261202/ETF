@@ -36,7 +36,14 @@
   .brk-tag { display: inline-block; padding: 1px 5px; margin-right: 3px; border-radius: 4px; font-size: 11px; font-weight: 600; }
   .brk-yes { background: #eef4ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
   .brk-no { background: #f8fafc; color: #cbd5e1; border: 1px dashed #e2e8f0; text-decoration: line-through; font-weight: normal; }
-  input[type="checkbox"] { width: 19px; height: 19px; cursor: pointer; }
+  input[type="checkbox"] { width: 19px; height: 19px; cursor: pointer; vertical-align: middle; }
+  .pick-cell { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+  .qty-box { display: none; align-items: center; gap: 2px; background: #fff; border: 1px solid #93c5fd; border-radius: 5px; padding: 1px 2px; }
+  .qty-box.show { display: inline-flex; }
+  .qty-btn { width: 20px; height: 20px; border: none; border-radius: 4px; background: #e0ecff; color: #1d4ed8; font-weight: bold; font-size: 13px; line-height: 1; cursor: pointer; padding: 0; }
+  .qty-btn:hover { background: #bfdbfe; }
+  .qty-num { min-width: 16px; text-align: center; font-family: Consolas, monospace; font-size: 12px; font-weight: bold; color: #1d4ed8; }
+  .qty-badge { display: inline-block; padding: 1px 5px; border-radius: 8px; background: #dbeafe; color: #1d4ed8; font-size: 11px; font-weight: bold; margin-left: 3px; }
   .badge { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: 12px; font-weight: bold; white-space: nowrap; }
   .b-ok { background: #e6f4ea; color: #137333; }
   .b-no { background: #fce8e6; color: #c5221f; }
@@ -102,7 +109,7 @@
 <div class="wrap">
   <h2>跨境 ETF 申购资金计算器</h2>
   <div class="sub">
-    数据更新时间：2026-12-17 07:46:27（⚠️ 为非 100 万份标的；输入可用资金后，<span class="code-pill code-afford" style="padding:0 5px;">绿色代码</span> 表示当前剩余资金够申购且开放申购）
+    数据更新时间：2026-12-17 07:53:17（⚠️ 为非 100 万份标的；勾选后可点 <b>+</b> 增加同一标的申购次数，如不同券商各申购1次；<span class="code-pill code-afford" style="padding:0 5px;">绿色代码</span> 表示剩余资金够申购）
   </div>
   <div class="notice-fresh">📊 当前基金最新净值日期：2026-12-16（T-1，5只） ｜ 2026-12-15（T-2，24只），预估冻结金额均按各基金最新净值 × 申购份额 × 1.1 倍自动计算。</div>
 
@@ -161,7 +168,7 @@
     <table>
       <thead>
         <tr>
-          <th>选</th><th>代码</th><th style="text-align:left;">标的名称</th><th>申购份额</th>
+          <th>选 / 次数</th><th>代码</th><th style="text-align:left;">标的名称</th><th>申购份额</th>
           <th>申购状态</th><th>当日篮子数</th><th>支持券商</th><th>T-1溢价率</th><th>预估冻结(×1.1)</th><th>最新净值</th>
         </tr>
       </thead>
@@ -399,7 +406,7 @@
 </div>
 
 <script>
-const funds = [{"code": "159696", "name": "纳指ETF易方达", "nav_date": "2026-12-15", "nav": 1.6011, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "允许", "can_create": true, "total_baskets": 1, "total_baskets_str": "1 篮", "prem_val": 0.18606585629806105, "prem_str": "+18.61%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "159501", "name": "纳指ETF嘉实", "nav_date": "2026-12-15", "nav": 1.6145, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "允许", "can_create": true, "total_baskets": 10, "total_baskets_str": "10 篮", "prem_val": 0.18411587263006107, "prem_str": "+18.41%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "159659", "name": "纳指100ETF招商", "nav_date": "2026-12-15", "nav": 1.859, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "允许", "can_create": true, "total_baskets": 1, "total_baskets_str": "1 篮", "prem_val": 0.1739332698804446, "prem_str": "+17.39%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "159941", "name": "纳指ETF广发", "nav_date": "2026-12-15", "nav": 1.2839, "unit": 1300000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "允许", "can_create": true, "total_baskets": 1, "total_baskets_str": "1 篮", "prem_val": 0.17136380824376538, "prem_str": "+17.14%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "513300", "name": "纳指ETF华夏", "nav_date": "2026-12-15", "nav": 2.144, "unit": 750000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets": 1, "total_baskets_str": "1 篮", "prem_val": 0.1614662011953533, "prem_str": "+16.15%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "159632", "name": "纳指ETF华安", "nav_date": "2026-12-15", "nav": 1.9522, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "允许", "can_create": true, "total_baskets": 1, "total_baskets_str": "1 篮", "prem_val": 0.1480202754976714, "prem_str": "+14.80%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "159513", "name": "纳指100ETF大成", "nav_date": "2026-12-15", "nav": 1.4295, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "允许", "can_create": true, "total_baskets": 20, "total_baskets_str": "20 篮", "prem_val": 0.1377841173382433, "prem_str": "+13.78%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "513110", "name": "纳指ETF华泰柏瑞", "nav_date": "2026-12-15", "nav": 1.9741, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets": 2, "total_baskets_str": "2 篮", "prem_val": 0.13627777532234817, "prem_str": "+13.63%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "159655", "name": "标普500ETF华夏", "nav_date": "2026-12-15", "nav": 1.6823, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "允许", "can_create": true, "total_baskets": 1, "total_baskets_str": "1 篮", "prem_val": 0.11266264959046722, "prem_str": "+11.27%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "513650", "name": "标普500ETF南方", "nav_date": "2026-12-15", "nav": 1.6663, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets": 10, "total_baskets_str": "10 篮", "prem_val": 0.11088471373689918, "prem_str": "+11.09%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "513310", "name": "中韩半导体 ETF 华泰柏瑞", "nav_date": "2026-12-16", "nav": 3.3487, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets": 5, "total_baskets_str": "5 篮", "prem_val": 0.10550362827365842, "prem_str": "+10.55%", "prem_tag": "T-1", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "513850", "name": "美国50ETF易方达", "nav_date": "2026-12-15", "nav": 1.5233, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets": 1, "total_baskets_str": "1 篮", "prem_val": 0.09962423932951335, "prem_str": "+9.96%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "513520", "name": "日经 ETF 华夏", "nav_date": "2026-12-16", "nav": 1.8915, "unit": 500000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets": 1, "total_baskets_str": "1 篮", "prem_val": 0.03357123975680683, "prem_str": "+3.36%", "prem_tag": "T-1", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "513880", "name": "日经 225ETF 华安", "nav_date": "2026-12-16", "nav": 1.7632, "unit": 500000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets": 10, "total_baskets_str": "10 篮", "prem_val": 0.030512704174228588, "prem_str": "+3.05%", "prem_tag": "T-1", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "513000", "name": "日经 225ETF 易方达", "nav_date": "2026-12-16", "nav": 1.8992, "unit": 500000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets": 1, "total_baskets_str": "1 篮", "prem_val": 0.02990732940185339, "prem_str": "+2.99%", "prem_tag": "T-1", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "159518", "name": "标普油气ETF嘉实", "nav_date": "2026-12-15", "nav": 1.0181, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "允许", "can_create": true, "total_baskets": 1, "total_baskets_str": "1 篮", "prem_val": 0.024073577865185686, "prem_str": "+2.41%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "159866", "name": "日经 ETF 工银", "nav_date": "2026-12-16", "nav": 1.4181, "unit": 500000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "允许", "can_create": true, "total_baskets": 1, "total_baskets_str": "1 篮", "prem_val": 0.023200056413511146, "prem_str": "+2.32%", "prem_tag": "T-1", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "513400", "name": "道琼斯ETF鹏华", "nav_date": "2026-12-15", "nav": 1.1668, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets": 50, "total_baskets_str": "50 篮", "prem_val": 0.022739490718537883, "prem_str": "+2.27%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "159509", "name": "纳指科技ETF景顺", "nav_date": "2026-12-15", "nav": 1.8539, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "禁止", "can_create": false, "total_baskets": 8, "total_baskets_str": "0 篮", "prem_val": 0.36542413212471136, "prem_str": "+36.54%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "国联民生", "东莞", "长城"]}, {"code": "513100", "name": "纳指ETF国泰", "nav_date": "2026-12-15", "nav": 1.7188, "unit": 500000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets": 5, "total_baskets_str": "0 篮", "prem_val": 0.18812344452016302, "prem_str": "+18.81%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "513870", "name": "纳指ETF富国", "nav_date": "2026-12-15", "nav": 1.6371, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets": 1, "total_baskets_str": "0 篮", "prem_val": 0.16776927271469896, "prem_str": "+16.78%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "国联民生", "东莞", "长城"]}, {"code": "159660", "name": "纳指ETF汇添富", "nav_date": "2026-12-15", "nav": 1.8779, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "允许(不足1篮)", "can_create": false, "total_baskets": 0.5, "total_baskets_str": "0.5 篮", "prem_val": 0.15794177057275288, "prem_str": "+15.79%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "513390", "name": "纳指100ETF博时", "nav_date": "2026-12-15", "nav": 1.9294, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets": 1, "total_baskets_str": "0 篮", "prem_val": 0.15599716099380073, "prem_str": "+15.60%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "513500", "name": "标普500ETF博时", "nav_date": "2026-12-15", "nav": 2.186, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets": 1, "total_baskets_str": "0 篮", "prem_val": 0.13582885051165383, "prem_str": "+13.58%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "159612", "name": "标普500ETF国泰", "nav_date": "2026-12-15", "nav": 1.715, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "禁止", "can_create": false, "total_baskets": 1, "total_baskets_str": "0 篮", "prem_val": 0.12719480360167298, "prem_str": "+12.72%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "159577", "name": "美国50ETF汇添富", "nav_date": "2026-12-15", "nav": 1.3665, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "允许(不足1篮)", "can_create": false, "total_baskets": 0.5, "total_baskets_str": "0.5 篮", "prem_val": 0.09989263141834391, "prem_str": "+9.99%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "513290", "name": "纳指生物科技ETF汇添富", "nav_date": "2026-12-15", "nav": 1.7651, "unit": 500000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets": 1, "total_baskets_str": "0 篮", "prem_val": 0.06919861949864843, "prem_str": "+6.92%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "513350", "name": "标普油气ETF富国", "nav_date": "2026-12-15", "nav": 1.0677, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets": 1, "total_baskets_str": "0 篮", "prem_val": 0.03898879740493498, "prem_str": "+3.90%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "国联民生", "东莞", "长城"]}, {"code": "159529", "name": "标普消费ETF景顺", "nav_date": "2026-12-15", "nav": 1.2758, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "禁止", "can_create": false, "total_baskets": null, "total_baskets_str": "0 篮", "prem_val": 0.023114107567567675, "prem_str": "+2.31%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "国联民生", "东莞", "长城"]}];
+const funds = [{"code": "159696", "name": "纳指ETF易方达", "nav_date": "2026-12-15", "nav": 1.6011, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "允许", "can_create": true, "total_baskets": 1, "total_baskets_str": "1 篮", "prem_val": 0.1859952224536851, "prem_str": "+18.60%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "159501", "name": "纳指ETF嘉实", "nav_date": "2026-12-15", "nav": 1.6145, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "允许", "can_create": true, "total_baskets": 10, "total_baskets_str": "10 篮", "prem_val": 0.18404535491316854, "prem_str": "+18.40%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "159659", "name": "纳指100ETF招商", "nav_date": "2026-12-15", "nav": 1.859, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "允许", "can_create": true, "total_baskets": 1, "total_baskets_str": "1 篮", "prem_val": 0.17386335856864685, "prem_str": "+17.39%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "159941", "name": "纳指ETF广发", "nav_date": "2026-12-15", "nav": 1.2839, "unit": 1300000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "允许", "can_create": true, "total_baskets": 1, "total_baskets_str": "1 篮", "prem_val": 0.17129404995125605, "prem_str": "+17.13%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "513300", "name": "纳指ETF华夏", "nav_date": "2026-12-15", "nav": 2.144, "unit": 750000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets": 1, "total_baskets_str": "1 篮", "prem_val": 0.1613970323355742, "prem_str": "+16.14%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "159632", "name": "纳指ETF华安", "nav_date": "2026-12-15", "nav": 1.9522, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "允许", "can_create": true, "total_baskets": 1, "total_baskets_str": "1 篮", "prem_val": 0.14795190738383585, "prem_str": "+14.80%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "159513", "name": "纳指100ETF大成", "nav_date": "2026-12-15", "nav": 1.4295, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "允许", "can_create": true, "total_baskets": 20, "total_baskets_str": "20 篮", "prem_val": 0.1377163588188907, "prem_str": "+13.77%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "513110", "name": "纳指ETF华泰柏瑞", "nav_date": "2026-12-15", "nav": 1.9741, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets": 2, "total_baskets_str": "2 篮", "prem_val": 0.13621010651026338, "prem_str": "+13.62%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "159655", "name": "标普500ETF华夏", "nav_date": "2026-12-15", "nav": 1.6823, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "允许", "can_create": true, "total_baskets": 1, "total_baskets_str": "1 篮", "prem_val": 0.11259638713124816, "prem_str": "+11.26%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "513650", "name": "标普500ETF南方", "nav_date": "2026-12-15", "nav": 1.6663, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets": 10, "total_baskets_str": "10 篮", "prem_val": 0.11081855715919058, "prem_str": "+11.08%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "513310", "name": "中韩半导体 ETF 华泰柏瑞", "nav_date": "2026-12-16", "nav": 3.3487, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets": 5, "total_baskets_str": "5 篮", "prem_val": 0.10550362827365842, "prem_str": "+10.55%", "prem_tag": "T-1", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "513850", "name": "美国50ETF易方达", "nav_date": "2026-12-15", "nav": 1.5233, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets": 1, "total_baskets_str": "1 篮", "prem_val": 0.09955875334744897, "prem_str": "+9.96%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "513520", "name": "日经 ETF 华夏", "nav_date": "2026-12-16", "nav": 1.8915, "unit": 500000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets": 1, "total_baskets_str": "1 篮", "prem_val": 0.03357123975680683, "prem_str": "+3.36%", "prem_tag": "T-1", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "513880", "name": "日经 225ETF 华安", "nav_date": "2026-12-16", "nav": 1.7632, "unit": 500000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets": 10, "total_baskets_str": "10 篮", "prem_val": 0.030512704174228588, "prem_str": "+3.05%", "prem_tag": "T-1", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "513000", "name": "日经 225ETF 易方达", "nav_date": "2026-12-16", "nav": 1.8992, "unit": 500000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets": 1, "total_baskets_str": "1 篮", "prem_val": 0.02990732940185339, "prem_str": "+2.99%", "prem_tag": "T-1", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "159518", "name": "标普油气ETF嘉实", "nav_date": "2026-12-15", "nav": 1.0181, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "允许", "can_create": true, "total_baskets": 1, "total_baskets_str": "1 篮", "prem_val": 0.02401259115576786, "prem_str": "+2.40%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "159866", "name": "日经 ETF 工银", "nav_date": "2026-12-16", "nav": 1.4181, "unit": 500000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "允许", "can_create": true, "total_baskets": 1, "total_baskets_str": "1 篮", "prem_val": 0.023200056413511146, "prem_str": "+2.32%", "prem_tag": "T-1", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "513400", "name": "道琼斯ETF鹏华", "nav_date": "2026-12-15", "nav": 1.1668, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "申购和赎回皆允许", "can_create": true, "total_baskets": 50, "total_baskets_str": "50 篮", "prem_val": 0.02267858345808441, "prem_str": "+2.27%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "159509", "name": "纳指科技ETF景顺", "nav_date": "2026-12-15", "nav": 1.8539, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "禁止", "can_create": false, "total_baskets": 8, "total_baskets_str": "0 篮", "prem_val": 0.3653428169471912, "prem_str": "+36.53%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "国联民生", "东莞", "长城"]}, {"code": "513100", "name": "纳指ETF国泰", "nav_date": "2026-12-15", "nav": 1.7188, "unit": 500000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets": 5, "total_baskets_str": "0 篮", "prem_val": 0.18805268814012394, "prem_str": "+18.81%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "513870", "name": "纳指ETF富国", "nav_date": "2026-12-15", "nav": 1.6371, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets": 1, "total_baskets_str": "0 篮", "prem_val": 0.16769972848775924, "prem_str": "+16.77%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "国联民生", "东莞", "长城"]}, {"code": "159660", "name": "纳指ETF汇添富", "nav_date": "2026-12-15", "nav": 1.8779, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "允许(不足1篮)", "can_create": false, "total_baskets": 0.5, "total_baskets_str": "0.5 篮", "prem_val": 0.15787281160358219, "prem_str": "+15.79%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "513390", "name": "纳指100ETF博时", "nav_date": "2026-12-15", "nav": 1.9294, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets": 1, "total_baskets_str": "0 篮", "prem_val": 0.15592831783206984, "prem_str": "+15.59%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "513500", "name": "标普500ETF博时", "nav_date": "2026-12-15", "nav": 2.186, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets": 1, "total_baskets_str": "0 篮", "prem_val": 0.1357612084344127, "prem_str": "+13.58%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "159612", "name": "标普500ETF国泰", "nav_date": "2026-12-15", "nav": 1.715, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "禁止", "can_create": false, "total_baskets": 1, "total_baskets_str": "0 篮", "prem_val": 0.12712767570829664, "prem_str": "+12.71%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "159577", "name": "美国50ETF汇添富", "nav_date": "2026-12-15", "nav": 1.3665, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "允许(不足1篮)", "can_create": false, "total_baskets": 0.5, "total_baskets_str": "0.5 篮", "prem_val": 0.09982712945271081, "prem_str": "+9.98%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "513290", "name": "纳指生物科技ETF汇添富", "nav_date": "2026-12-15", "nav": 1.7651, "unit": 500000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets": 1, "total_baskets_str": "0 篮", "prem_val": 0.06913494545517472, "prem_str": "+6.91%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"]}, {"code": "513350", "name": "标普油气ETF富国", "nav_date": "2026-12-15", "nav": 1.0677, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "仅允许赎回", "can_create": false, "total_baskets": 1, "total_baskets_str": "0 篮", "prem_val": 0.038926922448637685, "prem_str": "+3.89%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "国联民生", "东莞", "长城"]}, {"code": "159529", "name": "标普消费ETF景顺", "nav_date": "2026-12-15", "nav": 1.2758, "unit": 1000000, "fetched": true, "pcf_date": "2026-12-16", "allow_status_str": "禁止", "can_create": false, "total_baskets": null, "total_baskets_str": "0 篮", "prem_val": 0.023053177997536735, "prem_str": "+2.31%", "prem_tag": "T-1估", "brokers": ["招商", "华泰", "华金", "山西", "国联民生", "东莞", "长城"]}];
 const ALL_BROKERS = ["招商", "华泰", "华金", "山西", "世纪", "国联民生", "东莞", "长城"];
 const TODAY_STR = "2026-12-17";
 const tbody = document.getElementById('tbody');
@@ -479,13 +486,24 @@ function brokersHtml(f) {
   }).join('');
 }
 
+const fundQty = funds.map(() => 0);
+
 funds.forEach((f, i) => {
   const tr = document.createElement('tr');
   tr.id = 'row_' + i;
   if (f.can_create === false) tr.classList.add('paused');
   const premTag = f.prem_tag ? `<span class="tag">(${f.prem_tag})</span>` : '';
   tr.innerHTML = `
-    <td><input type="checkbox" id="chk_${i}" onchange="onCheckFund(${i})"></td>
+    <td>
+      <span class="pick-cell">
+        <input type="checkbox" id="chk_${i}" onchange="onCheckFund(${i})">
+        <span id="qbox_${i}" class="qty-box" title="同一基金在不同券商多次申购时，可点 + 增加次数">
+          <button type="button" class="qty-btn" onclick="changeQty(${i}, -1)">-</button>
+          <span id="qnum_${i}" class="qty-num">1</span>
+          <button type="button" class="qty-btn" onclick="changeQty(${i}, 1)">+</button>
+        </span>
+      </span>
+    </td>
     <td><span id="code_${i}" class="code-pill">${f.code}</span></td>
     <td class="col-name">${f.name}</td>
     <td>${shareBadgeHtml(f.unit)}</td>
@@ -501,9 +519,29 @@ funds.forEach((f, i) => {
 
 function fmt(n) { return Math.round(n).toLocaleString('zh-CN'); }
 
+function syncRowPickUI(i) {
+  const q = fundQty[i] || 0;
+  const chkEl = document.getElementById('chk_' + i);
+  const qbox = document.getElementById('qbox_' + i);
+  const qnum = document.getElementById('qnum_' + i);
+  if (chkEl) chkEl.checked = q > 0;
+  if (qbox) qbox.classList.toggle('show', q > 0);
+  if (qnum) qnum.textContent = q > 0 ? q : 1;
+}
+
+function changeQty(i, delta) {
+  const next = Math.max(0, Math.min(20, (fundQty[i] || 0) + delta));
+  fundQty[i] = next;
+  syncRowPickUI(i);
+  calc();
+}
+
 function clearAll() {
   lastAppendedIndices = [];
-  funds.forEach((_, i) => document.getElementById('chk_' + i).checked = false);
+  funds.forEach((_, i) => {
+    fundQty[i] = 0;
+    syncRowPickUI(i);
+  });
   calc();
 }
 
@@ -548,6 +586,8 @@ function showBrokerToast(f) {
 
 function onCheckFund(i) {
   const chk = document.getElementById('chk_' + i).checked;
+  fundQty[i] = chk ? Math.max(1, fundQty[i] || 1) : 0;
+  syncRowPickUI(i);
   if (chk) showBrokerToast(funds[i]);
   calc();
 }
@@ -555,12 +595,13 @@ function onCheckFund(i) {
 function calc() {
   const cashWan = parseFloat(document.getElementById('cash').value);
   const hasCash = !isNaN(cashWan) && cashWan > 0;
-  let sumTh = 0, sumFr = 0, count = 0;
+  let sumTh = 0, sumFr = 0, count = 0, totalOrders = 0;
   const details = [];
   const frValues = [];
 
   funds.forEach((f, i) => {
-    const chk = document.getElementById('chk_' + i).checked;
+    const qty = fundQty[i] || 0;
+    const chk = qty > 0;
     const row = document.getElementById('row_' + i);
     row.classList.toggle('checked', chk);
     const unit = f.unit;
@@ -572,20 +613,26 @@ function calc() {
       frValues[i] = fr;
       frCell.textContent = fmt(fr);
       if (chk) {
-        count++; sumTh += th; sumFr += fr;
+        count++;
+        totalOrders += qty;
+        const thTot = th * qty;
+        const frTot = fr * qty;
+        sumTh += thTot; sumFr += frTot;
         const shareLabel = unit !== 1000000
           ? `<span class="badge b-warn">⚠️ ${formatShareText(unit)}</span>`
           : formatShareText(unit);
+        const qtyTag = qty > 1 ? `<span class="qty-badge">×${qty}次</span>` : '';
         const sup = f.brokers || ALL_BROKERS;
         const unsup = ALL_BROKERS.filter(b => !sup.includes(b));
         const brkNote = unsup.length ? ` ｜ <span style="color:#dc2626;font-weight:bold;">❌ 不支持：${unsup.join('、')}</span>` : '';
-        details.push(`• <b>${f.code} ${f.name}</b>（${shareLabel}）：理论 ${fmt(th)} 元 ｜ 预估冻结(×1.1倍) <b>${fmt(fr)} 元 (${(fr/10000).toFixed(2)}万)</b>${brkNote}`);
+        details.push(`• <b>${f.code} ${f.name}</b>${qtyTag}（${shareLabel}）：理论 ${fmt(thTot)} 元 ｜ 预估冻结(×1.1倍) <b>${fmt(frTot)} 元 (${(frTot/10000).toFixed(2)}万)</b>${brkNote}`);
       }
     } else {
       frValues[i] = null;
       frCell.textContent = '-';
       if (chk) {
         count++;
+        totalOrders += qty;
         details.push(`• <b>${f.code} ${f.name}</b>：缺少净值或申购份额`);
       }
     }
@@ -595,7 +642,7 @@ function calc() {
   const remainYuan = hasCash ? (cashWan * 10000 - sumFr) : null;
   let affordCnt = 0;
   funds.forEach((f, i) => {
-    const chk = document.getElementById('chk_' + i).checked;
+    const chk = (fundQty[i] || 0) > 0;
     const codeEl = document.getElementById('code_' + i);
     codeEl.className = 'code-pill';
     if (chk) {
@@ -606,7 +653,8 @@ function calc() {
     }
   });
 
-  let totalHtml = `已选 ${count} 只 ｜ 理论：${fmt(sumTh)} 元 (${(sumTh/10000).toFixed(2)}万) ｜ 预估冻结(×1.1倍)：${fmt(sumFr)} 元 (${(sumFr/10000).toFixed(2)}万)`;
+  const orderLabel = totalOrders > count ? `（共 ${totalOrders} 笔）` : '';
+  let totalHtml = `已选 ${count} 只${orderLabel} ｜ 理论：${fmt(sumTh)} 元 (${(sumTh/10000).toFixed(2)}万) ｜ 预估冻结(×1.1倍)：${fmt(sumFr)} 元 (${(sumFr/10000).toFixed(2)}万)`;
   if (hasCash) {
     const diff = cashWan * 10000 - sumFr;
     if (count > 0) {
@@ -732,9 +780,9 @@ function applyRecommended(indices, appendMode) {
   if (appendMode) {
     const newlyAdded = [];
     indices.forEach(i => {
-      const el = document.getElementById('chk_' + i);
-      if (el && !el.checked) {
-        el.checked = true;
+      if ((fundQty[i] || 0) === 0) {
+        fundQty[i] = 1;
+        syncRowPickUI(i);
         newlyAdded.push(i);
       }
     });
@@ -743,7 +791,8 @@ function applyRecommended(indices, appendMode) {
     lastAppendedIndices = [];
     const set = new Set(indices);
     funds.forEach((_, i) => {
-      document.getElementById('chk_' + i).checked = set.has(i);
+      fundQty[i] = set.has(i) ? 1 : 0;
+      syncRowPickUI(i);
     });
     lastAppliedKey = indices.slice().sort((a, b) => a - b).join(',');
   }
@@ -753,8 +802,8 @@ function applyRecommended(indices, appendMode) {
 function undoLastAppend() {
   if (!lastAppendedIndices.length) return;
   lastAppendedIndices.forEach(i => {
-    const el = document.getElementById('chk_' + i);
-    if (el) el.checked = false;
+    fundQty[i] = Math.max(0, (fundQty[i] || 0) - 1);
+    syncRowPickUI(i);
   });
   lastAppendedIndices = [];
   calc();
@@ -776,14 +825,17 @@ function renderRecommendations() {
   const minPremPct = parseFloat(document.getElementById('recMinPrem').value) || 0;
   const scope = (document.getElementById('recScope') && document.getElementById('recScope').value) || 'remain';
 
-  // 统计当前已勾选标的及其预估冻结金额（固定 ×1.1 倍）
+  // 统计当前已勾选标的及其预估冻结金额（固定 ×1.1 倍，支持同一标的多次申购）
   const checkedSet = new Set();
   let checkedCost = 0;
+  let checkedOrders = 0;
   funds.forEach((f, idx) => {
-    if (document.getElementById('chk_' + idx).checked) {
+    const q = fundQty[idx] || 0;
+    if (q > 0) {
       checkedSet.add(idx);
+      checkedOrders += q;
       if (f.nav !== null && f.unit > 0) {
-        checkedCost += f.nav * f.unit * 1.1;
+        checkedCost += f.nav * f.unit * 1.1 * q;
       }
     }
   });
@@ -803,7 +855,8 @@ function renderRecommendations() {
     const remWan = (targetBudget / 10000).toFixed(2);
     const usedWan = (checkedCost / 10000).toFixed(2);
     const brkTxt = activeBroker === 'ALL' ? '' : ` ｜ 当前券商筛选：<b>${activeBroker}证券</b>`;
-    hintEl.innerHTML = `<span>📌 已保留您先勾选的 <b>${checkedSet.size}</b> 只标的（冻结 <b>${usedWan}万</b>），以下为剩余 <b>${remWan}万</b> 自动规划的续配组合（已自动排除已选标的）${brkTxt}</span>${undoBtnHtml}`;
+    const ordTxt = checkedOrders > checkedSet.size ? `共 <b>${checkedOrders}</b> 笔，` : '';
+    hintEl.innerHTML = `<span>📌 已保留您先勾选的 <b>${checkedSet.size}</b> 只标的（${ordTxt}冻结 <b>${usedWan}万</b>），以下为剩余 <b>${remWan}万</b> 自动规划的续配组合（已自动排除已选标的）${brkTxt}</span>${undoBtnHtml}`;
   } else if (checkedSet.size > 0) {
     hintEl.style.display = 'flex';
     hintEl.innerHTML = `<span>💡 当前为「全部资金重算」模式，按总资金 <b>${cashWan}万</b> 重新规划（点击下方按钮将覆盖现有勾选）。</span>${undoBtnHtml}`;
@@ -899,8 +952,8 @@ function renderRecommendations() {
 
   // 检测当前勾选状态是否与某方案一致（仅全部资金重算模式）
   const curCheckedKey = funds
-    .map((_, i) => document.getElementById('chk_' + i).checked ? i : -1)
-    .filter(i => i >= 0)
+    .map((_, i) => (fundQty[i] || 0) === 1 ? i : ((fundQty[i] || 0) > 1 ? (i + 'x' + fundQty[i]) : -1))
+    .filter(i => i !== -1)
     .join(',');
 
   cardsEl.innerHTML = merged.map(p => {
